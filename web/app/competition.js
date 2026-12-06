@@ -1041,7 +1041,7 @@ function gRender(){
   if(!d.rows.length) { main.innerHTML = h + emptyBox('<svg class="ic"><use href="#i-users"/></svg>', 'لا يوجد طلاب في نطاق تقييمك', 'المشاركون في هذه المسابقة ليسوا من حلقتك.'); return; }
   if(ed) h += `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center">
     <button type="button" class="cu-btn sm" data-act="g_auto_day" style="background:#0f766e"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> تعبئة تلقائية من سجل اليوم</button>
-    <button type="button" class="cu-btn sec sm" data-act="g_fill_all_max"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg> تعبئة الكل بالحد</button>
+    <button type="button" class="cu-btn sec sm" data-act="g_fill_all_max"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg> تعبئة طلاب محددين بالحد</button>
     <button type="button" class="cu-btn sec sm" data-act="g_tap_mode" style="${T.G.tapMode !== false ? 'border-color:#0f766e;color:#0f766e;background:rgba(15,118,110,.08)' : ''}">${T.G.tapMode !== false ? '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg> اللمس السريع: مفعل' : '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.01"/><path d="M10 8h.01"/><path d="M14 8h.01"/><path d="M18 8h.01"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/><path d="M7 16h10"/></svg> وضع الكتابة'}</button>
   </div>`;
   h += `<div class="cu-card" style="padding:6px"><div class="cu-scroll"><table class="cu-g"><tr><th class="nm">الطالب <span style="font-size:9px;font-weight:500;color:var(--cu-muted)">(اضغط للاكمال)</span></th>${d.categories.map(c => `<th>${E(c.name)}<br><span style="font-weight:600">يومي ${NF(dailyOf(c))} · أسبوعي ${NF(c.weekly_max)}</span>${ed ? `<br><a href="#" data-act="g_col" data-c="${c.id}" style="color:var(--g);font-size:10px">ملء الكل</a>` : ''}</th>`).join('')}</tr>
@@ -1100,59 +1100,89 @@ function gRowToggle(sid){
   gRender();
   toast2(allFilled ? 'تم تفريغ صف ' + row.name : 'تم تعبئة صف ' + row.name + ' بالحد اليومي');
 }
+function normYmd(s){
+  if(!s) return '';
+  const t = String(s).replace(/[\u200e\u200f\u202a-\u202e]/g, '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
+  if(/^\d{4}-\d{1,2}-\d{1,2}/.test(t)){
+    const p = t.slice(0, 10).split('-');
+    return p[0] + '-' + p[1].padStart(2, '0') + '-' + p[2].padStart(2, '0');
+  }
+  const m = t.match(/^(\d{1,4})[\/\-](\d{1,2})[\/\-](\d{1,4})/);
+  if(m){
+    if(m[1].length === 4) return m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
+    if(m[3].length === 4) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+  }
+  return t.slice(0, 10);
+}
 function gFillAllMax(){
-  const G = T.G;
-  G.data.rows.forEach(r => {
-    G.data.categories.forEach(c => {
-      const k = gk(r.student_id, c.id);
-      gSetVal(k, c, gLim(k, c));
+  const G = T.G, rows = G.data.rows || [];
+  if(!rows.length){ toast2('لا يوجد طلاب في الجدول'); return; }
+  const old = document.getElementById('gSelectFillModal');
+  if(old) old.remove();
+  const modal = document.createElement('div');
+  modal.id = 'gSelectFillModal';
+  modal.className = 'cu-modal';
+  modal.innerHTML = `<div class="cu-mbox" style="max-width:440px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <h3 style="margin:0;font-size:15px">تعبئة طلاب محددين بالحد اليومي</h3>
+      <button type="button" id="gSelClose" style="background:none;border:none;font-size:18px;cursor:pointer;color:var(--cu-muted)">✕</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <button type="button" class="cu-btn sec sm" id="gSelAll">تحديد الكل</button>
+      <button type="button" class="cu-btn sec sm" id="gSelNone">إلغاء الكل</button>
+    </div>
+    <div style="max-height:50vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:12px">
+      ${rows.map(r => `<label style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:1px solid rgba(15,23,42,.08);cursor:pointer">
+        <input type="checkbox" class="gSelChk" value="${E(r.student_id)}" checked style="width:18px;height:18px;accent-color:#0f766e">
+        <span style="font-size:13px;font-weight:600">${E(r.name)}</span>
+      </label>`).join('')}
+    </div>
+    <button type="button" class="cu-btn full" id="gSelApply">تعبئة المحددين بالحد اليومي</button>
+  </div>`;
+  document.body.appendChild(modal);
+  modal.addEventListener('click', ev => { if(ev.target === modal) modal.remove(); });
+  modal.querySelector('#gSelClose').onclick = () => modal.remove();
+  modal.querySelector('#gSelAll').onclick = () => modal.querySelectorAll('.gSelChk').forEach(c => c.checked = true);
+  modal.querySelector('#gSelNone').onclick = () => modal.querySelectorAll('.gSelChk').forEach(c => c.checked = false);
+  modal.querySelector('#gSelApply').onclick = () => {
+    const selected = new Set(Array.from(modal.querySelectorAll('.gSelChk:checked')).map(c => c.value));
+    if(!selected.size){ toast2('اختر طالباً واحداً على الأقل'); return; }
+    rows.forEach(r => {
+      if(!selected.has(r.student_id)) return;
+      G.data.categories.forEach(c => {
+        const k = gk(r.student_id, c.id);
+        gSetVal(k, c, gLim(k, c));
+      });
     });
-  });
-  gRender();
-  toast2('تم تعبئة جميع الخانات بالحد اليومي');
+    modal.remove();
+    gRender();
+    toast2('تمت تعبئة ' + AD(selected.size) + ' طالب بالحد اليومي');
+  };
 }
 async function gAutoFromDaily(){
-  const G = T.G, targetDate = G.date;
+  const G = T.G, targetDate = normYmd(G.date);
   const dbStudents = [];
   try {
+    if(typeof db !== 'undefined' && db && Array.isArray(db.students)){
+      dbStudents.push(...db.students);
+    }
     for(let i = 0; i < localStorage.length; i++){
       const lk = localStorage.key(i);
-      if(lk && lk.indexOf('quran_hq_') === 0){
+      if(lk && (lk.indexOf('ridwan_hq_') === 0 || lk.indexOf('quran_hq_') === 0)){
         const parsed = JSON.parse(localStorage.getItem(lk) || 'null');
         if(parsed && Array.isArray(parsed.students)) dbStudents.push(...parsed.students);
       }
     }
   } catch(e){}
 
-  // Map student_id -> array of records on targetDate
   const recMap = {};
   G.data.rows.forEach(row => {
     const st = dbStudents.find(s => s.id === row.student_id) || dbStudents.find(s => (s.name || '').trim() === (row.name || '').trim());
     if(st && Array.isArray(st.records)){
-      const dayRecs = st.records.filter(r => String(r.date || '').slice(0, 10) === targetDate);
+      const dayRecs = st.records.filter(r => normYmd(r.date) === targetDate);
       if(dayRecs.length) recMap[row.student_id] = dayRecs;
     }
   });
-
-  // Fallback: fetch directly from Supabase if localStorage had no records for this date
-  if(!Object.keys(recMap).length && typeof _supa !== 'undefined' && _supa){
-    try {
-      const sids = G.data.rows.map(r => r.student_id).filter(Boolean);
-      if(sids.length){
-        const { data: rowsData } = await _supa
-          .from('records')
-          .select('student_id,att,type,errors,date')
-          .in('student_id', sids)
-          .eq('date', targetDate);
-        if(Array.isArray(rowsData)){
-          rowsData.forEach(r => {
-            if(!recMap[r.student_id]) recMap[r.student_id] = [];
-            recMap[r.student_id].push(r);
-          });
-        }
-      }
-    } catch(e){}
-  }
 
   let matchedStudents = 0;
   G.data.rows.forEach(row => {
@@ -1189,7 +1219,7 @@ async function gAutoFromDaily(){
   });
 
   if(!matchedStudents){
-    toast2('لا توجد سجلات حضور مسجلة لتاريخ ' + targetDate);
+    toast2('لا توجد سجلات حضور مسجلة لتاريخ ' + fmtD(targetDate));
     return;
   }
   gRender();

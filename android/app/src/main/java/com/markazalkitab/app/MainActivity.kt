@@ -246,6 +246,14 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        val prefs = AppPreferences(this)
+        if (prefs.notificationsEnabled && prefs.authToken.isNotBlank()) {
+            NotificationMonitorService.start(this)
+        }
+    }
+
     private fun applyLocale(language: AppLanguage) {
         AppCompatDelegate.setApplicationLocales(
             LocaleListCompat.forLanguageTags(language.code)
