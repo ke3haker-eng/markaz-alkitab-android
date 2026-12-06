@@ -1,0 +1,94 @@
+name: Auto Unpack ZIP & Build Markaz APK
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'markaz-alkitab*.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack-and-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract latest markaz-alkitab ZIP
+        run: |
+          set -euo pipefail
+          LATEST_ZIP=$(ls -t markaz-alkitab*.zip 2>/dev/null | head -n 1 || true)
+          if [ -z "$LATEST_ZIP" ]; then
+            echo "No markaz-alkitab*.zip found"
+            exit 1
+          fi
+
+          TMP_DIR="$RUNNER_TEMP/unpacked"
+          rm -rf "$TMP_DIR" && mkdir -p "$TMP_DIR"
+          unzip -q -o "$LATEST_ZIP" -d "$TMP_DIR"
+
+          if [ -d "$TMP_DIR/markaz-alkitab" ]; then
+            SRC_DIR="$TMP_DIR/markaz-alkitab"
+          else
+            SRC_DIR="$TMP_DIR"
+          fi
+
+          rm -rf "$SRC_DIR/.github/workflows"
+          cp -a "$SRC_DIR"/. .
+
+          if [ -d "web/app" ] && [ -d "android/app/src/main/assets/web" ]; then
+            cp -a web/app/. android/app/src/main/assets/web/
+          fi
+
+          rm -f markaz-alkitab*.zip
+
+      - name: Commit extracted project files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: unpack updated markaz-alkitab zip"
+            git push origin HEAD:main
+          else
+            echo "No changes to commit"
+          fi
+
+  android-build-apk:
+    needs: unpack-and-sync
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Run Android Unit Tests
+        run: gradle testDebugUnitTest --no-daemon
+      - name: Build Debug APK
+        run: gradle assembleDebug --no-daemon
+      - name: Read version and rename APK
+        id: ver
+        run: |
+          VERSION=$(grep -E 'versionName\s*=' app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')
+          if [ -z "$VERSION" ]; then VERSION="2.5.0"; fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          cp app/build/outputs/apk/debug/app-debug.apk "app/build/outputs/apk/debug/markaz-alkitab-v${VERSION}.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: markaz-alkitab-apk-v${{ steps.ver.outputs.version }}
+          path: android/app/build/outputs/apk/debug/markaz-alkitab-v*.apk
+          if-no-files-found: error
