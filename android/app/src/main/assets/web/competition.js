@@ -1606,7 +1606,7 @@ async function chOpen(key, title){
       <textarea class="cu-in" id="cuChatIn" rows="1" maxlength="1500" placeholder="اكتب رسالتك…" style="resize:none;max-height:90px"></textarea><button class="cu-btn" data-act="c_send" id="cuSendBtn">إرسال</button></div>
     <div class="cu-mut" id="cuChatNote" style="margin-top:6px"></div></div>
     <input type="file" id="cuFImg" accept="image/*" hidden><input type="file" id="cuFVid" accept="video/*" hidden><input type="file" id="cuFAud" accept="audio/*" hidden>`;
-  const ta = $('cuChatIn'); ta.addEventListener('keydown', e => { if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); chSend(); } });
+  const ta = $('cuChatIn'); ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(110, ta.scrollHeight) + 'px'; });
   [['cuFImg', 'image'], ['cuFVid', 'video'], ['cuFAud', 'audio']].forEach(([id, k]) => $(id).addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if(f) chFile(f, k); }));
   await chPoll(true);
   const o = owner(); clearInterval(o.chatTimer);
@@ -1626,6 +1626,56 @@ async function chPoll(first){
     chRender(first);
   } catch(e){ if(first){ const l = $('cuChatList'); if(l) l.innerHTML = eb(e, 'c_back'); } }
 }
+
+const CU_REACTS = [
+  { k: 'love', label: 'أحببته', color: '#ef4444', svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="#ef4444" stroke="#ef4444" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>' },
+  { k: 'like', label: 'أعجبني', color: '#2563eb', svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2h0a3.13 3.13 0 0 1 3 3.88Z"/></svg>' },
+  { k: 'laugh', label: 'أضحكني', color: '#d97706', svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>' },
+  { k: 'bless', label: 'بارك الله فيك', color: '#059669', svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="#059669" stroke="#059669" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' },
+  { k: 'sad', label: 'تأثرت', color: '#64748b', svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>' }
+];
+function chGetLocalReacts(){
+  try { return JSON.parse(localStorage.getItem('cu_reacts_v1') || '{}'); } catch(e){ return {}; }
+}
+function chGetMsgReacts(m){
+  const local = chGetLocalReacts()[String(m.id)] || {};
+  const remote = (m.reactions && typeof m.reactions === 'object') ? m.reactions : {};
+  const out = {};
+  CU_REACTS.forEach(r => {
+    const cnt = Number(remote[r.k] || 0) + (local[r.k] && !remote[r.k] ? 1 : 0);
+    if(cnt > 0) out[r.k] = { count: cnt, mine: Boolean(local[r.k]) };
+  });
+  return out;
+}
+function chReactBadgesHtml(m){
+  if(m.deleted) return '';
+  const map = chGetMsgReacts(m);
+  const keys = Object.keys(map);
+  if(!keys.length) return '';
+  return `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px">` + keys.map(k => {
+    const meta = CU_REACTS.find(x => x.k === k);
+    if(!meta) return '';
+    const info = map[k];
+    const activeBg = info.mine ? 'rgba(15,118,110,.16)' : 'rgba(255,255,255,.9)';
+    const borderCol = info.mine ? '#0f766e' : 'rgba(15,23,42,.12)';
+    return `<button type="button" data-act="c_react" data-id="${m.id}" data-r="${k}" title="${meta.label}" style="display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;border:1px solid ${borderCol};background:${activeBg};color:#0f172a;font-size:11px;font-weight:700;cursor:pointer">${meta.svg}<span>${AD(info.count)}</span></button>`;
+  }).join('') + `</div>`;
+}
+async function chToggleReact(id, rk, fromModal){
+  const all = chGetLocalReacts();
+  const key = String(id);
+  if(!all[key]) all[key] = {};
+  if(all[key][rk]) delete all[key][rk];
+  else all[key][rk] = true;
+  try { localStorage.setItem('cu_reacts_v1', JSON.stringify(all)); } catch(e){}
+  if(fromModal){
+    const md = document.querySelector('.cu-modal');
+    if(md) md.remove();
+  }
+  chRender(false);
+  try { await api('chat2_react', { p_id: id, p_emoji: rk }); await chPoll(true); } catch(e){}
+}
+
 function chBubble(m){
   let body = '';
   if(m.deleted) body = '<i style="opacity:.75"><svg class="ic"><use href="#i-ban"/></svg> تم حذف هذه الرسالة</i>';
@@ -1636,7 +1686,7 @@ function chBubble(m){
     else if(m.kind !== 'text') body += '<i style="opacity:.75"><svg class="ic"><use href="#i-hourglass"/></svg> انتهت صلاحية المرفق</i>';
     if(m.body) body += `<div>${E(m.body).replace(/\n/g, '<br>')}</div>`;
   }
-  return `<div class="cu-bub ${m.mine ? 'me' : 'th'}" id="msg${m.id}">${m.mine ? '' : `<b style="font-size:10.5px">${E(m.sender_name || '')}</b><br>`}${body}<small>${fmtT(m.created_at)}${m.edited_at ? ' · معدّلة' : ''}${m.deleted ? '' : ` <a href="#" data-act="c_msg" data-id="${m.id}" style="color:inherit;font-weight:900;text-decoration:none"> ⋯ </a>`}</small></div>`;
+  return `<div class="cu-bub ${m.mine ? 'me' : 'th'}" id="msg${m.id}">${m.mine ? '' : `<b style="font-size:10.5px">${E(m.sender_name || '')}</b><br>`}${body}${chReactBadgesHtml(m)}<small>${fmtT(m.created_at)}${m.edited_at ? ' · معدّلة' : ''}${m.deleted ? '' : ` <a href="#" data-act="c_msg" data-id="${m.id}" style="color:inherit;font-weight:900;text-decoration:none"> ⋯ </a>`}</small></div>`;
 }
 function chRender(scroll){
   const l = $('cuChatList'); if(!l) return;
@@ -1677,7 +1727,7 @@ async function chSend(retryId){
   }
   let item;
   if(retryId){ item = CH.pend.find(p => p.id === retryId); if(!item) return; item.failed = false; }
-  else { const v = (inp.value || '').trim(); if(!v) return; item = {id: UID(), body: v, reply: CH.reply ? CH.reply.id : null, failed: false}; CH.pend.push(item); inp.value = ''; CH.reply = null; }
+  else { const v = (inp.value || '').trim(); if(!v) return; item = {id: UID(), body: v, reply: CH.reply ? CH.reply.id : null, failed: false}; CH.pend.push(item); inp.value = ''; inp.style.height = 'auto'; CH.reply = null; }
   chRender(true);
   try {
     await api('chat2_send', {p_key: CH.key, p_kind: 'text', p_body: item.body, p_media: null, p_reply: item.reply, p_op: item.id});
@@ -1743,7 +1793,8 @@ function chRecStop(send){
 function chMsgMenu(id){
   const m = CH.rows.find(x => String(x.id) === String(id)); if(!m) return;
   const mod = m.mine || CH.staff;
-  const md = modal(`<h3>الرسالة</h3><div class="cu-col" style="display:flex;flex-direction:column;gap:8px">
+  const reactBar = `<div style="display:flex;justify-content:space-around;gap:6px;padding:8px 6px;margin-bottom:10px;border-radius:14px;background:rgba(15,23,42,.04)">` + CU_REACTS.map(r => `<button type="button" data-act="c_react_m" data-id="${id}" data-r="${r.k}" title="${r.label}" style="display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;padding:4px 6px;border-radius:10px">${r.svg}<span style="font-size:10px;font-weight:700;color:var(--cu-ink)">${r.label}</span></button>`).join('') + `</div>`;
+  const md = modal(`<h3>الرسالة</h3>${!m.deleted ? reactBar : ''}<div class="cu-col" style="display:flex;flex-direction:column;gap:8px">
     ${CH.canPost ? '<button class="cu-btn sec" data-act="c_reply" data-id="' + id + '">↩ رد</button>' : ''}${m.body ? '<button class="cu-btn sec" data-act="c_copy" data-id="' + id + '"><svg class="ic"><use href="#i-clipboard-list"/></svg> نسخ النص</button>' : ''}
     ${m.mine && m.kind === 'text' ? '<button class="cu-btn sec" data-act="c_edit" data-id="' + id + '"><svg class="ic"><use href="#i-pencil"/></svg> تعديل</button>' : ''}${mod ? '<button class="cu-btn red" data-act="c_del" data-id="' + id + '"><svg class="ic"><use href="#i-trash-2"/></svg> حذف الرسالة</button>' : ''}
     <button class="cu-btn sec" onclick="this.closest('.cu-modal').remove()">إغلاق</button></div>`);
@@ -1786,7 +1837,7 @@ const CHH = {
   c_play: t => { const el = t.closest('.cu-media'); if(el) chShowMedia(el, t.dataset.kind !== 'image'); },
   c_zoom: t => { modal(`<div style="text-align:center"><img src="${t.dataset.src}" style="max-width:100%;max-height:78vh;border-radius:12px"></div><button class="cu-btn sec full" style="margin-top:10px" onclick="this.closest('.cu-modal').remove()">إغلاق</button>`); },
   c_goto: t => { const el = $('msg' + t.dataset.id); if(el){ el.scrollIntoView({block: 'center'}); el.style.outline = '2px solid var(--g2)'; setTimeout(() => el.style.outline = '', 1400); } },
-  c_msg: t => chMsgMenu(t.dataset.id),
+  c_msg: t => chMsgMenu(t.dataset.id), c_react: t => chToggleReact(t.dataset.id, t.dataset.r, false), c_react_m: t => chToggleReact(t.dataset.id, t.dataset.r, true),
   c_reply: t => { const m = CH.rows.find(x => String(x.id) === t.dataset.id); t.closest('.cu-modal').remove(); if(m){ CH.reply = m; CH.edit = null; chBarRender(); const i = $('cuChatIn'); if(i) i.focus(); } },
   c_copy: t => { const m = CH.rows.find(x => String(x.id) === t.dataset.id); t.closest('.cu-modal').remove(); if(m && typeof clip === 'function') clip(m.body, '<svg class="ic"><use href="#i-circle-check"/></svg> تم النسخ'); },
   c_edit: t => { const m = CH.rows.find(x => String(x.id) === t.dataset.id); t.closest('.cu-modal').remove(); if(m){ CH.edit = m; CH.reply = null; const i = $('cuChatIn'); if(i){ i.value = m.body; i.focus(); } chBarRender(); } },
