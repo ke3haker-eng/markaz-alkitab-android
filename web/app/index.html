@@ -879,7 +879,7 @@ input[type=date]{min-width:0;max-width:100%}
     <h2 class="auth-title">دخول الإدارة</h2>
     <p class="auth-sub">مشرف أو معلم حلقة</p>
     <input id="supUsername" type="text" placeholder="اسم المستخدم" class="auth-input rtl" autocomplete="username">
-    <div style="position:relative;width:100%"><input id="supPassword" type="password" placeholder="كلمة المرور" class="auth-input " style="padding-left:42px"><button type="button" onclick="_togglePwEye('supPassword',this)" aria-label="إظهار كلمة المرور" style="position:absolute;left:10px;top:50%;transform:translateY(-62%);background:none;border:none;color:rgba(255,255,255,.65);cursor:pointer;padding:4px;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+    <div style="position:relative;width:100%"><input id="supPassword" type="password" placeholder="كلمة المرور" class="auth-input" style="padding-left:42px"><button type="button" onclick="_togglePwEye('supPassword',this)" aria-label="إظهار كلمة المرور" style="position:absolute;left:10px;top:50%;transform:translateY(-62%);background:none;border:none;color:rgba(255,255,255,.65);cursor:pointer;padding:4px;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
     <div id="supError" style="color:#f87171;font-size:11px;text-align:center;margin-bottom:8px;display:none"></div>
     <button onclick="loginSupervisor()" class="auth-btn" id="supLoginBtn">دخول <svg class="ic"><use href="#i-arrow-left"/></svg></button>
     <button onclick="showAuthPanel('register')" style="background:none;border:none;color:rgba(255,255,255,.35);cursor:pointer;font-size:11px;margin-top:10px;font-family:inherit;width:100%">
@@ -895,7 +895,7 @@ input[type=date]{min-width:0;max-width:100%}
     <h2 class="auth-title">دخول الطالب</h2>
     <p class="auth-sub">اطلع على تقدمك في الحفظ</p>
     <input id="stuUsername" type="text" placeholder="اسم المستخدم" class="auth-input rtl">
-    <div style="position:relative;width:100%"><input id="stuPassword" type="password" placeholder="كلمة المرور" class="auth-input " style="padding-left:42px"><button type="button" onclick="_togglePwEye('stuPassword',this)" aria-label="إظهار كلمة المرور" style="position:absolute;left:10px;top:50%;transform:translateY(-62%);background:none;border:none;color:rgba(255,255,255,.65);cursor:pointer;padding:4px;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+    <div style="position:relative;width:100%"><input id="stuPassword" type="password" placeholder="كلمة المرور" class="auth-input" style="padding-left:42px"><button type="button" onclick="_togglePwEye('stuPassword',this)" aria-label="إظهار كلمة المرور" style="position:absolute;left:10px;top:50%;transform:translateY(-62%);background:none;border:none;color:rgba(255,255,255,.65);cursor:pointer;padding:4px;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
     <div id="stuError" style="color:#f87171;font-size:11px;text-align:center;margin-bottom:8px;display:none"></div>
     <button onclick="loginStudent()" class="auth-btn" style="background:#2563eb" id="stuLoginBtn">دخول <svg class="ic"><use href="#i-arrow-left"/></svg></button>
   </div>
@@ -8806,20 +8806,6 @@ ${document.getElementById('svgSprite')?document.getElementById('svgSprite').oute
   </div>
   <div class="footer">نظام مركز الكتاب · تقرير مفصّل · ${period}</div>
 </div>
-<script>
-function _togglePwEye(id, btn){
-  var inp = document.getElementById(id);
-  if(!inp) return;
-  var show = inp.type === 'password';
-  inp.type = show ? 'text' : 'password';
-  if(btn){
-    btn.setAttribute('aria-label', show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
-    btn.innerHTML = show
-      ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
-      : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
-  }
-}
-</script>
 </body>
 </html>`;
     const blob = new Blob([htmlContent],{type:'text/html;charset=utf-8'});
@@ -9260,20 +9246,6 @@ function exportExcel(){
   const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='تقرير_مركز الكتاب_'+_period.replace(/[\\/: ]/g,'_')+'.xlsx';a.style.display='none';document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 <\/script>
-<script>
-function _togglePwEye(id, btn){
-  var inp = document.getElementById(id);
-  if(!inp) return;
-  var show = inp.type === 'password';
-  inp.type = show ? 'text' : 'password';
-  if(btn){
-    btn.setAttribute('aria-label', show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
-    btn.innerHTML = show
-      ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
-      : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
-  }
-}
-</script>
 </body>
 </html>`;
 
@@ -12447,20 +12419,6 @@ async function exportToExcel(){
   setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 <\/script>
-<script>
-function _togglePwEye(id, btn){
-  var inp = document.getElementById(id);
-  if(!inp) return;
-  var show = inp.type === 'password';
-  inp.type = show ? 'text' : 'password';
-  if(btn){
-    btn.setAttribute('aria-label', show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
-    btn.innerHTML = show
-      ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
-      : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
-  }
-}
-</script>
 </body>
 </html>`;
 
