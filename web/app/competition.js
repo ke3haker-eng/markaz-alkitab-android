@@ -1047,7 +1047,7 @@ function gRender(){
   h += `<div class="cu-card" style="padding:6px"><div class="cu-scroll"><table class="cu-g"><tr><th class="nm">الطالب <span style="font-size:9px;font-weight:500;color:var(--cu-muted)">(اضغط للاكمال)</span></th>${d.categories.map(c => `<th>${E(c.name)}<br><span style="font-weight:600">يومي ${NF(dailyOf(c))} · أسبوعي ${NF(c.weekly_max)}</span>${ed ? `<br><a href="#" data-act="g_col" data-c="${c.id}" style="color:var(--g);font-size:10px">ملء الكل</a>` : ''}</th>`).join('')}</tr>
     ${d.rows.map(row => `<tr><td class="nm" ${ed ? `data-act="g_row" data-s="${row.student_id}" style="cursor:pointer;text-decoration:underline dotted rgba(15,118,110,.45);text-underline-offset:4px" title="اضغط لملء أو مسح صف الطالب"` : ''}>${E(row.name)}</td>${d.categories.map(c => { const k = gk(row.student_id, c.id), o = G.orig[k], ev = G.edits[k], val = ev !== undefined ? ev : o.v;
       const cls = (ev !== undefined && ev !== o.v ? 'dirty ' : '') + (G.state[k] || '');
-      return `<td><input data-g="${k}" inputmode="decimal" autocomplete="off" class="${cls}" value="${E(val)}" placeholder="${NF(dailyOf(c))}" ${ed ? '' : 'disabled'} title="المتاح اليوم: ${NF(gLim(k, c))}"><span class="rem">أسبوعي ${NF(o.used - o.pts + (val !== '' ? Number(val) || 0 : 0))}/${NF(c.weekly_max)}</span></td>`; }).join('')}</tr>`).join('')}</table></div></div>`;
+      return `<td><input data-g="${k}" inputmode="decimal" autocomplete="off" class="${cls}" value="${E(val)}" placeholder="${NF(dailyOf(c))}" ${ed ? (T.G.tapMode !== false ? 'readonly' : '') : 'disabled'} title="المتاح اليوم: ${NF(gLim(k, c))}"><span class="rem">أسبوعي ${NF(o.used - o.pts + (val !== '' ? Number(val) || 0 : 0))}/${NF(c.weekly_max)}</span></td>`; }).join('')}</tr>`).join('')}</table></div></div>`;
   h += `<div class="cu-bar2"><div class="cu-qk">${['+1', '+2', '+5', '+10', 'max', 'clear'].map(q => `<button class="cu-pill" data-act="g_q" data-q="${q}">${q === 'max' ? 'الحد' : q === 'clear' ? 'مسح' : q}</button>`).join('')}</div>
     <button class="cu-btn full" data-act="g_save" id="gSaveBtn" ${ed ? '' : 'disabled'}><svg class="ic"><use href="#i-save"/></svg> حفظ التقييم</button></div>`;
   main.innerHTML = h; gCount();
@@ -1113,7 +1113,16 @@ function gFillAllMax(){
 }
 function gAutoFromDaily(){
   const G = T.G, targetDate = G.date;
-  const dbStudents = (typeof localDb !== 'undefined' && localDb && Array.isArray(localDb.students)) ? localDb.students : [];
+  const dbStudents = [];
+  try {
+    for(let i = 0; i < localStorage.length; i++){
+      const lk = localStorage.key(i);
+      if(lk && lk.indexOf('quran_hq_') === 0){
+        const parsed = JSON.parse(localStorage.getItem(lk) || 'null');
+        if(parsed && Array.isArray(parsed.students)) dbStudents.push(...parsed.students);
+      }
+    }
+  } catch(e){}
   if(!dbStudents.length){
     toast2('افتح تبويب الطلاب أو الحضور أولاً لتحميل سجلات اليوم');
     return;
@@ -1876,8 +1885,6 @@ function repCsv(){
   const d = repData(T.repMode); csvDownload(nm + '-' + T.repMode + '.csv', [d.head, ...d.rows]);
 }
 
-})();
-
 
 document.addEventListener('click', function(ev){
   const inp = ev.target && ev.target.closest ? ev.target.closest('input[data-g]') : null;
@@ -1904,3 +1911,5 @@ document.addEventListener('click', function(ev){
   gInput(inp);
   inp.blur();
 });
+
+})();
