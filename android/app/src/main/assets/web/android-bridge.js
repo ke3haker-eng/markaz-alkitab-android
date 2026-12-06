@@ -153,8 +153,11 @@
     }
   }
 
-  // 6. Sync auth session & unread counts to Android background worker
+  // 6. Sync auth session & unread/assignment counts to Android background service
   var lastSyncedToken = '';
+  var prevChatCount = null;
+  var prevAsgCount = null;
+
   function syncSessionToAndroid() {
     try {
       var token = (typeof _authToken !== 'undefined' && _authToken) ? String(_authToken) : '';
@@ -168,16 +171,27 @@
           bridge.syncAuthSession(sUrl, sKey, token, userRole);
         }
         if (typeof NT !== 'undefined' && NT) {
-          bridge.updateNotifiedCounts(Number(NT.chatUnread || 0), Number(NT.asgPending || 0));
+          var cN = Number(NT.chatUnread || 0);
+          var aN = Number(NT.asgPending || 0);
+          if (prevAsgCount !== null && aN > prevAsgCount) {
+            var firstTitle = (NT.asgItems && NT.asgItems[0] && NT.asgItems[0].title) ? NT.asgItems[0].title : '';
+            var asgBody = firstTitle ? ('هناك واجب جديد: ' + firstTitle) : ('هناك واجب جديد بانتظار التنفيذ (' + aN + ')');
+            bridge.showNotification('واجب جديد', asgBody, 'assignments', 'asg_new');
+          }
+          prevChatCount = cN;
+          prevAsgCount = aN;
+          bridge.updateNotifiedCounts(cN, aN);
         }
       } else if (lastSyncedToken && !token) {
         lastSyncedToken = '';
+        prevChatCount = null;
+        prevAsgCount = null;
         bridge.clearAuthSession();
       }
     } catch (e) {}
   }
 
-  // 7. Open native Android settings via long-press on the top header/logo or gear icon (no floating button)
+  // 7. Open native Android settings via long-press on header/logo or two-finger tap
   var pressTimer = null;
   document.addEventListener('touchstart', function (ev) {
     var target = ev.target;
@@ -201,5 +215,5 @@
   setInterval(function () {
     installHooks();
     syncSessionToAndroid();
-  }, 5000);
+  }, 3000);
 })();

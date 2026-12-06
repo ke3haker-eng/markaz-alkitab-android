@@ -9,6 +9,7 @@ import android.webkit.JavascriptInterface
 import android.widget.Toast
 import com.markazalkitab.app.data.AppPreferences
 import com.markazalkitab.app.notifications.NotificationHelper
+import com.markazalkitab.app.notifications.NotificationMonitorService
 import com.markazalkitab.app.notifications.NotificationSyncWorker
 import com.markazalkitab.app.utils.FileHelper
 import com.markazalkitab.app.utils.PermissionHelper
@@ -42,6 +43,7 @@ class AndroidBridge(
             prefs.userRole = (userRole ?: "").trim()
             if (prefs.notificationsEnabled) {
                 NotificationSyncWorker.schedule(context)
+                mainHandler.post { NotificationMonitorService.start(context) }
             }
         }
     }
@@ -49,6 +51,7 @@ class AndroidBridge(
     @JavascriptInterface
     fun clearAuthSession() {
         prefs.clearSession()
+        mainHandler.post { NotificationMonitorService.stop(context) }
     }
 
     @JavascriptInterface

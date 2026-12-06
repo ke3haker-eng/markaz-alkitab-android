@@ -35,6 +35,7 @@ import androidx.core.os.LocaleListCompat
 import com.markazalkitab.app.data.AppLanguage
 import com.markazalkitab.app.data.AppPreferences
 import com.markazalkitab.app.data.ThemeMode
+import com.markazalkitab.app.notifications.NotificationMonitorService
 import com.markazalkitab.app.notifications.NotificationSyncWorker
 import com.markazalkitab.app.ui.onboarding.OnboardingScreen
 import com.markazalkitab.app.ui.settings.SettingsSheet
@@ -214,6 +215,7 @@ class MainActivity : AppCompatActivity() {
                                     notificationsEnabled = enabled
                                     if (enabled) {
                                         NotificationSyncWorker.schedule(this@MainActivity)
+                                        NotificationMonitorService.start(this@MainActivity)
                                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                                             !PermissionHelper.hasNotificationPermission(this@MainActivity)
                                         ) {
@@ -221,6 +223,7 @@ class MainActivity : AppCompatActivity() {
                                         }
                                     } else {
                                         NotificationSyncWorker.cancel(this@MainActivity)
+                                        NotificationMonitorService.stop(this@MainActivity)
                                     }
                                 },
                                 onReloadWebView = { webViewRef?.reload() },

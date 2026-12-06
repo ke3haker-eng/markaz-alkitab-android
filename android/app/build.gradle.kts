@@ -12,8 +12,8 @@ android {
         applicationId = "com.markazalkitab.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 4
-        versionName = "2.5.3"
+        versionCode = 6
+        versionName = "2.5.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -28,6 +28,13 @@ android {
             keyAlias = "markazdebug"
             keyPassword = "markaz1234"
         }
+        create("release") {
+            val envStorePath = System.getenv("RELEASE_STORE_FILE")
+            storeFile = if (!envStorePath.isNullOrBlank()) file(envStorePath) else file("release.keystore")
+            storePassword = System.getenv("RELEASE_STORE_PASSWORD") ?: "markazRelease2026!"
+            keyAlias = System.getenv("RELEASE_KEY_ALIAS") ?: "markazrelease"
+            keyPassword = System.getenv("RELEASE_KEY_PASSWORD") ?: "markazRelease2026!"
+        }
     }
 
     buildTypes {
@@ -36,8 +43,10 @@ android {
             isDebuggable = true
         }
         release {
-            isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debug")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            isDebuggable = false
+            signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
