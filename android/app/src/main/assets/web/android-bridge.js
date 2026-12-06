@@ -188,7 +188,50 @@
     }
   }
 
-  // 6. Sync auth session & poll NT every 5s when foregrounded
+  // 6. Build live summary for the persistent notification (last recitation, competition rank/points, or unread)
+  var lastSummaryKey = '';
+  function updateLiveStatusSummary() {
+    try {
+      if (typeof _currentUser === 'undefined' || !_currentUser) return;
+      var uName = _currentUser.name || _currentUser.username || 'مركز الكتاب';
+      var uRole = _currentUser.role || '';
+      var parts = [];
+
+      // Try extracting competition points/rank from DOM if rendered
+      var compEl = document.querySelector('.cu-rank, .sp-comp-card, #spCompSummary, [data-comp-summary]');
+      if (compEl && compEl.textContent) {
+        var txt = compEl.textContent.replace(/\s+/g, ' ').trim();
+        if (txt) parts.push('🏆 ' + txt.slice(0, 60));
+      }
+
+      // Try extracting last recitation / attendance info from DOM if rendered
+      var recEl = document.querySelector('#spLastRec, .sp-last-rec, .last-recitation');
+      if (recEl && recEl.textContent) {
+        var rtxt = recEl.textContent.replace(/\s+/g, ' ').trim();
+        if (rtxt) parts.push('📖 ' + rtxt.slice(0, 60));
+      }
+
+      var cN = (typeof NT !== 'undefined' && NT) ? Number(NT.chatUnread || 0) : 0;
+      var aN = (typeof NT !== 'undefined' && NT) ? Number(NT.asgPending || 0) : 0;
+
+      if (cN > 0) parts.push('💬 رسائل: ' + cN);
+      if (aN > 0) parts.push('📝 واجبات: ' + aN);
+
+      if (parts.length === 0) {
+        parts.push(uRole === 'student' ? '📖 متابعة الحفظ والمسابقات نشطة' : '📋 متابعة الحلقة والرسائل نشطة');
+      }
+
+      var title = uName + ' • مركز الكتاب';
+      var body = parts.join('  |  ');
+      var key = title + '::' + body;
+      if (key !== lastSummaryKey) {
+        lastSummaryKey = key;
+        bridge.updateStatusSummary(title, body);
+      }
+    } catch (e) {}
+  }
+
+  // 7. Sync auth session & poll NT every 5s when foregrounded
   var lastSyncedToken = '';
   var prevAsgCount = null;
 
@@ -218,15 +261,17 @@
           prevAsgCount = aN;
           bridge.updateNotifiedCounts(cN, aN);
         }
+        updateLiveStatusSummary();
       } else if (lastSyncedToken && !token) {
         lastSyncedToken = '';
         prevAsgCount = null;
+        lastSummaryKey = '';
         bridge.clearAuthSession();
       }
     } catch (e) {}
   }
 
-  // 7. Open native Android settings via long-press on header/logo or two-finger tap
+  // 8. Open native Android settings via long-press on header/logo or two-finger tap
   var pressTimer = null;
   document.addEventListener('touchstart', function (ev) {
     var target = ev.target;

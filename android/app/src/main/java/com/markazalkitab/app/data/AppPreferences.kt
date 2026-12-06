@@ -72,10 +72,20 @@ class AppPreferences(context: Context) {
         get() = prefs.getInt(KEY_LAST_ASG, 0)
         set(value) = prefs.edit().putInt(KEY_LAST_ASG, value.coerceAtLeast(0)).apply()
 
+    var statusSummaryTitle: String
+        get() = prefs.getString(KEY_SUMMARY_TITLE, "مركز الكتاب للتحفيظ") ?: "مركز الكتاب للتحفيظ"
+        set(value) = prefs.edit().putString(KEY_SUMMARY_TITLE, value).apply()
+
+    var statusSummaryBody: String
+        get() = prefs.getString(KEY_SUMMARY_BODY, "متصل لاستقبال الرسائل والواجبات") ?: "متصل لاستقبال الرسائل والواجبات"
+        set(value) = prefs.edit().putString(KEY_SUMMARY_BODY, value).apply()
+
     fun clearSession() {
         prefs.edit()
             .remove(KEY_AUTH_TOKEN)
             .remove(KEY_USER_ROLE)
+            .remove(KEY_SUMMARY_TITLE)
+            .remove(KEY_SUMMARY_BODY)
             .putInt(KEY_LAST_UNREAD, 0)
             .putInt(KEY_LAST_ASG, 0)
             .putInt(KEY_BADGE_COUNT, 0)
@@ -95,5 +105,7 @@ class AppPreferences(context: Context) {
         private const val KEY_AUTH_TOKEN = "auth_token"
         private const val KEY_LAST_UNREAD = "last_unread_count"
         private const val KEY_LAST_ASG = "last_asg_count"
+        private const val KEY_SUMMARY_TITLE = "status_summary_title"
+        private const val KEY_SUMMARY_BODY = "status_summary_body"
     }
 }

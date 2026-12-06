@@ -30,6 +30,15 @@ class AndroidBridge(
     }
 
     @JavascriptInterface
+    fun updateStatusSummary(title: String?, body: String?) {
+        if (!title.isNullOrBlank()) prefs.statusSummaryTitle = title.trim()
+        if (!body.isNullOrBlank()) prefs.statusSummaryBody = body.trim()
+        mainHandler.post {
+            NotificationHelper.refreshServiceNotification(context)
+        }
+    }
+
+    @JavascriptInterface
     fun syncAuthSession(
         supabaseUrl: String?,
         supabaseKey: String?,

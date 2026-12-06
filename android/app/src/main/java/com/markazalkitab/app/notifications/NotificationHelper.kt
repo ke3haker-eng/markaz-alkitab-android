@@ -15,6 +15,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.markazalkitab.app.MainActivity
 import com.markazalkitab.app.R
+import com.markazalkitab.app.data.AppPreferences
 import java.util.concurrent.atomic.AtomicInteger
 
 object NotificationHelper {
@@ -23,6 +24,7 @@ object NotificationHelper {
     const val CHANNEL_DAILY_RECORDS = "markaz_daily_records"
     const val CHANNEL_GENERAL = "markaz_general"
     const val CHANNEL_SERVICE = "markaz_bg_service"
+    const val SERVICE_NOTIFICATION_ID = 9001
 
     private const val BRAND_EMERALD = 0xFF0F766E.toInt()
     private val idGenerator = AtomicInteger(1000)
@@ -66,11 +68,12 @@ object NotificationHelper {
             },
             NotificationChannel(
                 CHANNEL_SERVICE,
-                "خدمة الإشعارات الفورية",
+                "ملخص المتابعة السريع",
                 NotificationManager.IMPORTANCE_MIN
             ).apply {
-                description = "إبقاء اتصال التنبيهات نشطاً في الخلفية"
+                description = "عرض آخر تسميع ونقاط المسابقة في شريط الإشعارات (يمكن إيقافه دون تعطيل الرسائل)"
                 setShowBadge(false)
+                lockscreenVisibility = Notification.VISIBILITY_SECRET
             }
         )
         manager.createNotificationChannels(channels)
@@ -85,6 +88,7 @@ object NotificationHelper {
 
     fun buildServiceNotification(context: Context): Notification {
         createChannels(context)
+        val prefs = AppPreferences(context)
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
@@ -94,16 +98,37 @@ object NotificationHelper {
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+        val title = prefs.statusSummaryTitle.ifBlank { "مركز الكتاب للتحفيظ" }
+        val body = prefs.statusSummaryBody.ifBlank { "متصل لاستقبال الرسائل والواجبات" }
         return NotificationCompat.Builder(context, CHANNEL_SERVICE)
             .setSmallIcon(R.drawable.ic_stat_markaz)
             .setColor(BRAND_EMERALD)
-            .setContentTitle("مركز الكتاب للتحفيظ")
-            .setContentText("التنبيهات نشطة في الخلفية")
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setVisibility(NotificationCompat.VISIBILITY_SECRET)
+            .setShowWhen(false)
             .setOngoing(true)
             .setSilent(true)
             .setPriority(NotificationCompat.PRIORITY_MIN)
             .setContentIntent(pendingIntent)
             .build()
+    }
+
+    fun refreshServiceNotification(context: Context) {
+        val prefs = AppPreferences(context)
+        if (!prefs.notificationsEnabled || prefs.authToken.isBlank()) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!granted) return
+        }
+        NotificationManagerCompat.from(context).notify(
+            SERVICE_NOTIFICATION_ID,
+            buildServiceNotification(context)
+        )
     }
 
     fun showNotification(
