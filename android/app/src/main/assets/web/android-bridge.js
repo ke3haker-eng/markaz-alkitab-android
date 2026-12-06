@@ -134,7 +134,7 @@
     }
   }
 
-  function installToastHook() {
+  function installHooks() {
     if (typeof window.toast === 'function' && !window.toast.__markazHooked) {
       var origToast = window.toast;
       window.toast = function (msg) {
@@ -153,7 +153,53 @@
     }
   }
 
-  installToastHook();
-  setTimeout(installToastHook, 1500);
-  setTimeout(installToastHook, 4000);
+  // 6. Sync auth session & unread counts to Android background worker
+  var lastSyncedToken = '';
+  function syncSessionToAndroid() {
+    try {
+      var token = (typeof _authToken !== 'undefined' && _authToken) ? String(_authToken) : '';
+      var userRole = (typeof _currentUser !== 'undefined' && _currentUser && _currentUser.role) ? String(_currentUser.role) : '';
+      var sUrl = (typeof SUPABASE_URL !== 'undefined') ? String(SUPABASE_URL) : '';
+      var sKey = (typeof SUPABASE_KEY !== 'undefined') ? String(SUPABASE_KEY) : '';
+
+      if (token && sUrl && sKey) {
+        if (token !== lastSyncedToken) {
+          lastSyncedToken = token;
+          bridge.syncAuthSession(sUrl, sKey, token, userRole);
+        }
+        if (typeof NT !== 'undefined' && NT) {
+          bridge.updateNotifiedCounts(Number(NT.chatUnread || 0), Number(NT.asgPending || 0));
+        }
+      } else if (lastSyncedToken && !token) {
+        lastSyncedToken = '';
+        bridge.clearAuthSession();
+      }
+    } catch (e) {}
+  }
+
+  // 7. Open native Android settings via long-press on the top header/logo or gear icon (no floating button)
+  var pressTimer = null;
+  document.addEventListener('touchstart', function (ev) {
+    var target = ev.target;
+    if (!target || !target.closest) return;
+    var inHeader = target.closest('header, .hdr, .sp-hdr, #hdrLogo, .app-logo, [data-act="settings"], .gear-btn');
+    if (inHeader || ev.touches && ev.touches.length === 2) {
+      pressTimer = setTimeout(function () {
+        try { bridge.openNativeSettings(); } catch (e) {}
+      }, 650);
+    }
+  }, { passive: true });
+  document.addEventListener('touchend', function () {
+    if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+  }, { passive: true });
+  document.addEventListener('touchmove', function () {
+    if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+  }, { passive: true });
+
+  installHooks();
+  syncSessionToAndroid();
+  setInterval(function () {
+    installHooks();
+    syncSessionToAndroid();
+  }, 5000);
 })();

@@ -21,26 +21,16 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
 import com.markazalkitab.app.data.AppLanguage
 import com.markazalkitab.app.data.AppPreferences
@@ -75,9 +65,7 @@ class MainActivity : AppCompatActivity() {
 
             val runtimePermissionLauncher = rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.RequestMultiplePermissions()
-            ) { _ ->
-                // Permissions handled gracefully whether granted or denied
-            }
+            ) { _ -> }
 
             val notificationPermissionLauncher = rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.RequestPermission()
@@ -200,24 +188,11 @@ class MainActivity : AppCompatActivity() {
                                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                                         notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                                     }
+                                },
+                                onOpenNativeSettings = {
+                                    showSettings = true
                                 }
                             )
-
-                            // Subtle settings button for native RTL/LTR, Theme & Notification controls
-                            SmallFloatingActionButton(
-                                onClick = { showSettings = true },
-                                modifier = Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .padding(end = 12.dp, bottom = 76.dp),
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f),
-                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 2.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Tune,
-                                    contentDescription = getString(R.string.settings_title)
-                                )
-                            }
                         }
 
                         if (showSettings) {

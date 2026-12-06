@@ -31,7 +31,8 @@ fun MarkazWebView(
     onWebViewCreated: (WebView) -> Unit,
     onOpenFileChooser: (ValueCallback<Array<Uri>>, WebChromeClient.FileChooserParams) -> Boolean,
     onRequestMediaPermissions: (PermissionRequest) -> Unit,
-    onRequestNotificationPermission: () -> Unit
+    onRequestNotificationPermission: () -> Unit,
+    onOpenNativeSettings: () -> Unit
 ) {
     AndroidView(
         modifier = modifier,
@@ -62,7 +63,12 @@ fun MarkazWebView(
                 }
 
                 addJavascriptInterface(
-                    AndroidBridge(context, prefs, onRequestNotificationPermission),
+                    AndroidBridge(
+                        context = context,
+                        prefs = prefs,
+                        onRequestNotificationPermission = onRequestNotificationPermission,
+                        onOpenNativeSettings = onOpenNativeSettings
+                    ),
                     "AndroidBridge"
                 )
 
@@ -96,7 +102,6 @@ fun MarkazWebView(
 
                     override fun onPageFinished(view: WebView, url: String?) {
                         super.onPageFinished(view, url)
-                        // Inject android-bridge.js and sync RTL/LTR + theme
                         val dir = if (language.isRtl) "rtl" else "ltr"
                         val lang = language.code
                         val themeScript = when (themeMode) {

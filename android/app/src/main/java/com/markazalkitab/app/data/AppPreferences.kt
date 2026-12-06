@@ -52,6 +52,36 @@ class AppPreferences(context: Context) {
         get() = prefs.getString(KEY_USER_ROLE, "") ?: ""
         set(value) = prefs.edit().putString(KEY_USER_ROLE, value).apply()
 
+    var supabaseUrl: String
+        get() = prefs.getString(KEY_SUPABASE_URL, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_SUPABASE_URL, value).apply()
+
+    var supabaseKey: String
+        get() = prefs.getString(KEY_SUPABASE_KEY, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_SUPABASE_KEY, value).apply()
+
+    var authToken: String
+        get() = prefs.getString(KEY_AUTH_TOKEN, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_AUTH_TOKEN, value).apply()
+
+    var lastUnreadCount: Int
+        get() = prefs.getInt(KEY_LAST_UNREAD, 0)
+        set(value) = prefs.edit().putInt(KEY_LAST_UNREAD, value.coerceAtLeast(0)).apply()
+
+    var lastAsgCount: Int
+        get() = prefs.getInt(KEY_LAST_ASG, 0)
+        set(value) = prefs.edit().putInt(KEY_LAST_ASG, value.coerceAtLeast(0)).apply()
+
+    fun clearSession() {
+        prefs.edit()
+            .remove(KEY_AUTH_TOKEN)
+            .remove(KEY_USER_ROLE)
+            .putInt(KEY_LAST_UNREAD, 0)
+            .putInt(KEY_LAST_ASG, 0)
+            .putInt(KEY_BADGE_COUNT, 0)
+            .apply()
+    }
+
     companion object {
         private const val PREFS_NAME = "markaz_alkitab_prefs"
         private const val KEY_ONBOARDING_COMPLETED = "onboarding_completed"
@@ -60,5 +90,10 @@ class AppPreferences(context: Context) {
         private const val KEY_NOTIFICATIONS_ENABLED = "notifications_enabled"
         private const val KEY_BADGE_COUNT = "badge_count"
         private const val KEY_USER_ROLE = "user_role"
+        private const val KEY_SUPABASE_URL = "supabase_url"
+        private const val KEY_SUPABASE_KEY = "supabase_key"
+        private const val KEY_AUTH_TOKEN = "auth_token"
+        private const val KEY_LAST_UNREAD = "last_unread_count"
+        private const val KEY_LAST_ASG = "last_asg_count"
     }
 }

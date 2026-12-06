@@ -9,15 +9,53 @@ import android.webkit.JavascriptInterface
 import android.widget.Toast
 import com.markazalkitab.app.data.AppPreferences
 import com.markazalkitab.app.notifications.NotificationHelper
+import com.markazalkitab.app.notifications.NotificationSyncWorker
 import com.markazalkitab.app.utils.FileHelper
 import com.markazalkitab.app.utils.PermissionHelper
 
 class AndroidBridge(
     private val context: Context,
     private val prefs: AppPreferences,
-    private val onRequestNotificationPermission: () -> Unit
+    private val onRequestNotificationPermission: () -> Unit,
+    private val onOpenNativeSettings: () -> Unit
 ) {
     private val mainHandler = Handler(Looper.getMainLooper())
+
+    @JavascriptInterface
+    fun openNativeSettings() {
+        mainHandler.post {
+            onOpenNativeSettings()
+        }
+    }
+
+    @JavascriptInterface
+    fun syncAuthSession(
+        supabaseUrl: String?,
+        supabaseKey: String?,
+        authToken: String?,
+        userRole: String?
+    ) {
+        if (!supabaseUrl.isNullOrBlank()) prefs.supabaseUrl = supabaseUrl.trim()
+        if (!supabaseKey.isNullOrBlank()) prefs.supabaseKey = supabaseKey.trim()
+        if (!authToken.isNullOrBlank()) {
+            prefs.authToken = authToken.trim()
+            prefs.userRole = (userRole ?: "").trim()
+            if (prefs.notificationsEnabled) {
+                NotificationSyncWorker.schedule(context)
+            }
+        }
+    }
+
+    @JavascriptInterface
+    fun clearAuthSession() {
+        prefs.clearSession()
+    }
+
+    @JavascriptInterface
+    fun updateNotifiedCounts(chatUnread: Int, asgPending: Int) {
+        prefs.lastUnreadCount = chatUnread
+        prefs.lastAsgCount = asgPending
+    }
 
     @JavascriptInterface
     fun showNotification(title: String?, body: String?, channel: String?, tag: String?) {
