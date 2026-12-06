@@ -1,4 +1,4 @@
-name: Auto Unpack ZIP & Build Markaz APK
+name: Auto Unpack ZIP & Build Markaz APK + AAB
 
 on:
   push:
@@ -58,7 +58,7 @@ jobs:
             echo "No changes to commit"
           fi
 
-  android-build-apk:
+  android-build:
     needs: unpack-and-sync
     runs-on: ubuntu-latest
     defaults:
@@ -79,15 +79,25 @@ jobs:
         run: gradle testDebugUnitTest --no-daemon
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon
-      - name: Read version and rename APK
+      - name: Build Release AAB (Google Play)
+        run: gradle bundleRelease --no-daemon
+      - name: Read version and rename outputs
         id: ver
         run: |
           VERSION=$(grep -E 'versionName\s*=' app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')
-          if [ -z "$VERSION" ]; then VERSION="2.5.1"; fi
+          if [ -z "$VERSION" ]; then VERSION="2.5.4"; fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           cp app/build/outputs/apk/debug/app-debug.apk "app/build/outputs/apk/debug/markaz-alkitab-v${VERSION}.apk"
-      - uses: actions/upload-artifact@v4
+          cp app/build/outputs/bundle/release/app-release.aab "app/build/outputs/bundle/release/markaz-alkitab-v${VERSION}.aab"
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
         with:
           name: markaz-alkitab-apk-v${{ steps.ver.outputs.version }}
           path: android/app/build/outputs/apk/debug/markaz-alkitab-v*.apk
+          if-no-files-found: error
+      - name: Upload Google Play AAB Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: markaz-alkitab-aab-v${{ steps.ver.outputs.version }}
+          path: android/app/build/outputs/bundle/release/markaz-alkitab-v*.aab
           if-no-files-found: error
