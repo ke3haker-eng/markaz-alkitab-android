@@ -1,10 +1,13 @@
 package com.markazalkitab.app.notifications
 
+import android.app.AlarmManager
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.IBinder
+import android.os.SystemClock
 import com.markazalkitab.app.data.AppPreferences
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -45,6 +48,26 @@ class NotificationMonitorService : Service() {
         return START_STICKY
     }
 
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        val prefs = AppPreferences(this)
+        if (prefs.notificationsEnabled && prefs.authToken.isNotBlank()) {
+            val restartIntent = Intent(applicationContext, NotificationMonitorService::class.java)
+            val pendingIntent = PendingIntent.getService(
+                applicationContext,
+                2002,
+                restartIntent,
+                PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            alarmManager.set(
+                AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                SystemClock.elapsedRealtime() + 2000L,
+                pendingIntent
+            )
+        }
+        super.onTaskRemoved(rootIntent)
+    }
+
     override fun onDestroy() {
         pollingJob?.cancel()
         serviceScope.cancel()
@@ -53,7 +76,7 @@ class NotificationMonitorService : Service() {
 
     companion object {
         private const val SERVICE_NOTIFICATION_ID = 9001
-        private const val POLL_INTERVAL_MS = 30_000L
+        private const val POLL_INTERVAL_MS = 5_000L
 
         fun start(context: Context) {
             val prefs = AppPreferences(context)

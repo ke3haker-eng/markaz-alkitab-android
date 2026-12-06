@@ -50,7 +50,7 @@
 
   window.Notification = AndroidNotification;
 
-  // 2. App Badge bridge
+  // 2. App Badge & Share bridges
   if (navigator) {
     navigator.setAppBadge = function (count) {
       try { bridge.updateBadgeCount(Number(count || 0)); } catch (e) {}
@@ -61,7 +61,6 @@
       return Promise.resolve();
     };
 
-    // 3. Native Share bridge
     var origShare = navigator.share ? navigator.share.bind(navigator) : null;
     navigator.share = function (data) {
       data = data || {};
@@ -75,7 +74,7 @@
     };
   }
 
-  // 4. Intercept blob: and data: <a download> clicks
+  // 3. Intercept blob: and data: <a download> clicks
   document.addEventListener('click', function (ev) {
     var el = ev.target && ev.target.closest ? ev.target.closest('a[download]') : null;
     if (!el) return;
@@ -104,7 +103,7 @@
     }
   }, true);
 
-  // 5. Hook toast() to emit native Android notifications for daily saves, assignments, and messages
+  // 4. Hook toast() for daily saves, assignments, and messages
   var lastNotifText = '';
   var lastNotifTime = 0;
   function maybeNotifyFromToast(msg) {
@@ -134,6 +133,22 @@
     }
   }
 
+  // 5. Arabic Alef/Hamza normalization for app_login (أ إ آ ٱ <-> ا)
+  function alefVariants(username) {
+    if (!username) return [];
+    var u = String(username).trim();
+    var candidates = [];
+    function add(v) {
+      if (v && v !== u && candidates.indexOf(v) === -1) candidates.push(v);
+    }
+    var plain = u.replace(/[أإآٱ]/g, 'ا');
+    add(plain);
+    add(plain.replace(/(^|\s)ا/g, '$1أ'));
+    add(plain.replace(/(^|\s)ا/g, '$1إ'));
+    add(plain.replace(/ا/g, 'أ'));
+    return candidates;
+  }
+
   function installHooks() {
     if (typeof window.toast === 'function' && !window.toast.__markazHooked) {
       var origToast = window.toast;
@@ -151,11 +166,30 @@
       };
       window.toast2.__markazHooked = true;
     }
+    if (typeof window._rpc === 'function' && !window._rpc.__markazAlefHooked) {
+      var origRpc = window._rpc;
+      window._rpc = async function (name, args) {
+        var res = await origRpc.apply(this, arguments);
+        if (name === 'app_login' && (!res || !res.ok) && args && args.p_username) {
+          var variants = alefVariants(args.p_username);
+          for (var i = 0; i < variants.length; i++) {
+            try {
+              var retryArgs = Object.assign({}, args, { p_username: variants[i] });
+              var retryRes = await origRpc.call(this, name, retryArgs);
+              if (retryRes && retryRes.ok) {
+                return retryRes;
+              }
+            } catch (e) {}
+          }
+        }
+        return res;
+      };
+      window._rpc.__markazAlefHooked = true;
+    }
   }
 
-  // 6. Sync auth session & unread/assignment counts to Android background service
+  // 6. Sync auth session & poll NT every 5s when foregrounded
   var lastSyncedToken = '';
-  var prevChatCount = null;
   var prevAsgCount = null;
 
   function syncSessionToAndroid() {
@@ -170,6 +204,9 @@
           lastSyncedToken = token;
           bridge.syncAuthSession(sUrl, sKey, token, userRole);
         }
+        if (typeof window.notifyTick === 'function') {
+          window.notifyTick(false);
+        }
         if (typeof NT !== 'undefined' && NT) {
           var cN = Number(NT.chatUnread || 0);
           var aN = Number(NT.asgPending || 0);
@@ -178,13 +215,11 @@
             var asgBody = firstTitle ? ('هناك واجب جديد: ' + firstTitle) : ('هناك واجب جديد بانتظار التنفيذ (' + aN + ')');
             bridge.showNotification('واجب جديد', asgBody, 'assignments', 'asg_new');
           }
-          prevChatCount = cN;
           prevAsgCount = aN;
           bridge.updateNotifiedCounts(cN, aN);
         }
       } else if (lastSyncedToken && !token) {
         lastSyncedToken = '';
-        prevChatCount = null;
         prevAsgCount = null;
         bridge.clearAuthSession();
       }
@@ -215,5 +250,5 @@
   setInterval(function () {
     installHooks();
     syncSessionToAndroid();
-  }, 3000);
+  }, 5000);
 })();
