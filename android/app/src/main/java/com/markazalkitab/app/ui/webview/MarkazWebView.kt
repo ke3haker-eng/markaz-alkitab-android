@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.webkit.WebViewAssetLoader
 import com.markazalkitab.app.data.AppLanguage
+import com.markazalkitab.app.BuildConfig
 import com.markazalkitab.app.data.AppPreferences
 import com.markazalkitab.app.data.ThemeMode
 
@@ -174,6 +175,11 @@ fun MarkazWebView(
                     }
                 })
 
+                val sp = context.getSharedPreferences("markaz_alkitab_prefs", android.content.Context.MODE_PRIVATE)
+                if (sp.getInt("last_web_ver", 0) != BuildConfig.VERSION_CODE) {
+                    clearCache(true)
+                    sp.edit().putInt("last_web_ver", BuildConfig.VERSION_CODE).apply()
+                }
                 loadUrl("https://appassets.androidplatform.net/assets/web/index.html")
                 onWebViewCreated(this)
             }

@@ -1111,7 +1111,7 @@ function gFillAllMax(){
   gRender();
   toast2('تم تعبئة جميع الخانات بالحد اليومي');
 }
-function gAutoFromDaily(){
+async function gAutoFromDaily(){
   const G = T.G, targetDate = G.date;
   const dbStudents = [];
   try {
@@ -1123,16 +1123,41 @@ function gAutoFromDaily(){
       }
     }
   } catch(e){}
-  if(!dbStudents.length){
-    toast2('افتح تبويب الطلاب أو الحضور أولاً لتحميل سجلات اليوم');
-    return;
-  }
-  let matchedStudents = 0;
+
+  // Map student_id -> array of records on targetDate
+  const recMap = {};
   G.data.rows.forEach(row => {
     const st = dbStudents.find(s => s.id === row.student_id) || dbStudents.find(s => (s.name || '').trim() === (row.name || '').trim());
-    if(!st || !Array.isArray(st.records)) return;
-    const dayRecs = st.records.filter(r => (r.date || '') === targetDate);
-    if(!dayRecs.length) return;
+    if(st && Array.isArray(st.records)){
+      const dayRecs = st.records.filter(r => String(r.date || '').slice(0, 10) === targetDate);
+      if(dayRecs.length) recMap[row.student_id] = dayRecs;
+    }
+  });
+
+  // Fallback: fetch directly from Supabase if localStorage had no records for this date
+  if(!Object.keys(recMap).length && typeof _supa !== 'undefined' && _supa){
+    try {
+      const sids = G.data.rows.map(r => r.student_id).filter(Boolean);
+      if(sids.length){
+        const { data: rowsData } = await _supa
+          .from('records')
+          .select('student_id,att,type,errors,date')
+          .in('student_id', sids)
+          .eq('date', targetDate);
+        if(Array.isArray(rowsData)){
+          rowsData.forEach(r => {
+            if(!recMap[r.student_id]) recMap[r.student_id] = [];
+            recMap[r.student_id].push(r);
+          });
+        }
+      }
+    } catch(e){}
+  }
+
+  let matchedStudents = 0;
+  G.data.rows.forEach(row => {
+    const dayRecs = recMap[row.student_id];
+    if(!dayRecs || !dayRecs.length) return;
     matchedStudents++;
     const isPresent = dayRecs.some(r => r.att === 'حضور');
     const isAbsent = !isPresent && dayRecs.some(r => r.att === 'غياب');
@@ -1158,11 +1183,11 @@ function gAutoFromDaily(){
       } else if(cname.indexOf('مراجعة') !== -1 || cname.indexOf('تثبيت') !== -1){
         gSetVal(k, c, hasRev ? dMax : '');
       } else {
-        // استماع في البيت أو مجالات عامة للحاضر
         gSetVal(k, c, dMax);
       }
     });
   });
+
   if(!matchedStudents){
     toast2('لا توجد سجلات حضور مسجلة لتاريخ ' + targetDate);
     return;
@@ -1170,7 +1195,6 @@ function gAutoFromDaily(){
   gRender();
   toast2('تمت التعبئة التلقائية لـ ' + AD(matchedStudents) + ' طالب من سجل اليوم');
 }
-
 async function gColFill(cid){
   const cat = gCat(cid); const v = await formModal('ملء «' + cat.name + '» لكل الطلاب', [{k: 'v', label: 'القيمة (تُقصّ تلقائياً عند الحد اليومي/الأسبوعي لكل طالب)', type: 'number', step: '0.5', min: 0, required: true}]);
   if(!v) return; const n = Number(v.v); if(isNaN(n) || n < 0){ toast2('قيمة غير صالحة'); return; }
