@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">مركز الكتاب</string>
+    <string name="skip">تخطي</string>
+    <string name="next">التالي</string>
+    <string name="get_started">ابدأ الآن</string>
+    <string name="settings_title">إعدادات التطبيق</string>
+    <string name="language_label">اللغة</string>
+    <string name="arabic_label">العربية (RTL)</string>
+    <string name="english_label">English (LTR)</string>
+    <string name="theme_label">المظهر</string>
+    <string name="theme_system">تلقائي (حسب النظام)</string>
+    <string name="theme_light">الوضع الفاتح</string>
+    <string name="theme_dark">الوضع الداكن</string>
+    <string name="notifications_enabled">تفعيل الإشعارات</string>
+    <string name="reload_app">إعادة تحميل التطبيق</string>
+    <string name="clear_cache">مسح الذاكرة المؤقتة</string>
+    <string name="close">إغلاق</string>
+    <string name="press_back_again">اضغط رجوع مرة أخرى للخروج</string>
+</resources>

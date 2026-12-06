@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">Markaz Al-Kitab</string>
+    <string name="skip">Skip</string>
+    <string name="next">Next</string>
+    <string name="get_started">Get Started</string>
+    <string name="settings_title">App Settings</string>
+    <string name="language_label">Language</string>
+    <string name="arabic_label">العربية (RTL)</string>
+    <string name="english_label">English (LTR)</string>
+    <string name="theme_label">Appearance</string>
+    <string name="theme_system">System Default</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="notifications_enabled">Enable Notifications</string>
+    <string name="reload_app">Reload App</string>
+    <string name="clear_cache">Clear Cache</string>
+    <string name="close">Close</string>
+    <string name="press_back_again">Press back again to exit</string>
+</resources>
