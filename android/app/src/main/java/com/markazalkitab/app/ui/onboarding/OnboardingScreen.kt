@@ -9,21 +9,23 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -62,16 +64,17 @@ private val pages = listOf(
     ),
     OnboardingPage(
         icon = Icons.Rounded.NotificationsActive,
-        titleAr = "إشعارات ذكية ومشاركة الملفات",
-        descAr = "تنبيهات للرسائل والواجبات وحفظ السجل اليومي، مع دعم كامل لتصدير التقارير ومشاركتها من هاتفك.",
-        titleEn = "Smart Alerts & File Sharing",
-        descEn = "Receive alerts for messages, assignments, and daily saves, plus seamless report export and sharing."
+        titleAr = "الإشعارات والأذونات وتوفير البطارية",
+        descAr = "عند البدء سيطلب التطبيق أذونات الإشعارات والميكروفون والكاميرا. لضمان وصول الإشعارات في الخلفية، عطّل قيود موفر البطارية من الزر أدناه.",
+        titleEn = "Notifications, Permissions & Battery",
+        descEn = "Next, the app requests notification, mic, and camera permissions. Disable battery restrictions below so background alerts arrive reliably."
     )
 )
 
 @Composable
 fun OnboardingScreen(
     isArabic: Boolean,
+    onOpenBatterySettings: () -> Unit,
     onFinish: () -> Unit
 ) {
     val pagerState = rememberPagerState(pageCount = { pages.size })
@@ -88,7 +91,6 @@ fun OnboardingScreen(
                 .navigationBarsPadding()
                 .padding(horizontal = 24.dp, vertical = 16.dp)
         ) {
-            // Top bar with Skip button
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End
@@ -101,7 +103,6 @@ fun OnboardingScreen(
                 }
             }
 
-            // Pager content
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier
@@ -148,10 +149,27 @@ fun OnboardingScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
                     )
+
+                    if (index == pages.lastIndex) {
+                        Spacer(modifier = Modifier.height(24.dp))
+                        OutlinedButton(
+                            onClick = onOpenBatterySettings,
+                            shape = RoundedCornerShape(14.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.BatteryChargingFull,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(modifier = Modifier.size(8.dp))
+                            Text(
+                                text = if (isArabic) "فتح إعدادات البطارية (بلا قيود)" else "Disable Battery Restrictions"
+                            )
+                        }
+                    }
                 }
             }
 
-            // Indicators
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -175,7 +193,6 @@ fun OnboardingScreen(
                 }
             }
 
-            // Bottom Next / Get Started button
             val isLastPage = pagerState.currentPage == pages.lastIndex
             Button(
                 onClick = {
@@ -194,7 +211,7 @@ fun OnboardingScreen(
             ) {
                 Text(
                     text = when {
-                        isLastPage && isArabic -> "ابدأ الآن"
+                        isLastPage && isArabic -> "ابدأ الآن ومنح الأذونات"
                         isLastPage -> "Get Started"
                         isArabic -> "التالي"
                         else -> "Next"

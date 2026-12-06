@@ -133,20 +133,21 @@
     }
   }
 
-  // 5. Arabic Alef/Hamza normalization for app_login (أ إ آ ٱ <-> ا)
-  function alefVariants(username) {
-    if (!username) return [];
-    var u = String(username).trim();
-    var candidates = [];
+  // 5. Arabic Alef/Hamza normalization for BOTH username & password (أ إ آ ٱ <-> ا)
+  function alefVariants(val) {
+    var list = [];
+    if (!val) return list;
+    var s = String(val);
     function add(v) {
-      if (v && v !== u && candidates.indexOf(v) === -1) candidates.push(v);
+      if (v && list.indexOf(v) === -1) list.push(v);
     }
-    var plain = u.replace(/[أإآٱ]/g, 'ا');
+    add(s);
+    var plain = s.replace(/[أإآٱ]/g, 'ا');
     add(plain);
     add(plain.replace(/(^|\s)ا/g, '$1أ'));
     add(plain.replace(/(^|\s)ا/g, '$1إ'));
     add(plain.replace(/ا/g, 'أ'));
-    return candidates;
+    return list;
   }
 
   function installHooks() {
@@ -170,16 +171,23 @@
       var origRpc = window._rpc;
       window._rpc = async function (name, args) {
         var res = await origRpc.apply(this, arguments);
-        if (name === 'app_login' && (!res || !res.ok) && args && args.p_username) {
-          var variants = alefVariants(args.p_username);
-          for (var i = 0; i < variants.length; i++) {
-            try {
-              var retryArgs = Object.assign({}, args, { p_username: variants[i] });
-              var retryRes = await origRpc.call(this, name, retryArgs);
-              if (retryRes && retryRes.ok) {
-                return retryRes;
-              }
-            } catch (e) {}
+        if (name === 'app_login' && (!res || !res.ok) && args && args.p_username && args.p_password) {
+          var uVars = alefVariants(args.p_username);
+          var pVars = alefVariants(args.p_password);
+          for (var i = 0; i < uVars.length; i++) {
+            for (var j = 0; j < pVars.length; j++) {
+              if (i === 0 && j === 0) continue;
+              try {
+                var retryArgs = Object.assign({}, args, {
+                  p_username: uVars[i],
+                  p_password: pVars[j]
+                });
+                var retryRes = await origRpc.call(this, name, retryArgs);
+                if (retryRes && retryRes.ok) {
+                  return retryRes;
+                }
+              } catch (e) {}
+            }
           }
         }
         return res;
@@ -188,7 +196,7 @@
     }
   }
 
-  // 6. Build live summary for the persistent notification (last recitation, competition rank/points, or unread)
+  // 6. Build live summary for the persistent notification
   var lastSummaryKey = '';
   function updateLiveStatusSummary() {
     try {
@@ -197,14 +205,12 @@
       var uRole = _currentUser.role || '';
       var parts = [];
 
-      // Try extracting competition points/rank from DOM if rendered
       var compEl = document.querySelector('.cu-rank, .sp-comp-card, #spCompSummary, [data-comp-summary]');
       if (compEl && compEl.textContent) {
         var txt = compEl.textContent.replace(/\s+/g, ' ').trim();
         if (txt) parts.push('🏆 ' + txt.slice(0, 60));
       }
 
-      // Try extracting last recitation / attendance info from DOM if rendered
       var recEl = document.querySelector('#spLastRec, .sp-last-rec, .last-recitation');
       if (recEl && recEl.textContent) {
         var rtxt = recEl.textContent.replace(/\s+/g, ' ').trim();

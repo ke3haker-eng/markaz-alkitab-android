@@ -66,7 +66,11 @@ class MainActivity : AppCompatActivity() {
 
             val runtimePermissionLauncher = rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.RequestMultiplePermissions()
-            ) { _ -> }
+            ) { _ ->
+                if (!PermissionHelper.isIgnoringBatteryOptimizations(this@MainActivity)) {
+                    PermissionHelper.openBatteryOptimizationSettings(this@MainActivity)
+                }
+            }
 
             val notificationPermissionLauncher = rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.RequestPermission()
@@ -109,6 +113,9 @@ class MainActivity : AppCompatActivity() {
                     if (showOnboarding) {
                         OnboardingScreen(
                             isArabic = language == AppLanguage.ARABIC,
+                            onOpenBatterySettings = {
+                                PermissionHelper.openBatteryOptimizationSettings(this@MainActivity)
+                            },
                             onFinish = {
                                 prefs.onboardingCompleted = true
                                 showOnboarding = false
@@ -225,6 +232,9 @@ class MainActivity : AppCompatActivity() {
                                         NotificationSyncWorker.cancel(this@MainActivity)
                                         NotificationMonitorService.stop(this@MainActivity)
                                     }
+                                },
+                                onOpenBatterySettings = {
+                                    PermissionHelper.openBatteryOptimizationSettings(this@MainActivity)
                                 },
                                 onReloadWebView = { webViewRef?.reload() },
                                 onDismiss = { showSettings = false }
