@@ -208,23 +208,23 @@
       var compEl = document.querySelector('.cu-rank, .sp-comp-card, #spCompSummary, [data-comp-summary]');
       if (compEl && compEl.textContent) {
         var txt = compEl.textContent.replace(/\s+/g, ' ').trim();
-        if (txt) parts.push('🏆 ' + txt.slice(0, 60));
+        if (txt) parts.push('' + txt.slice(0, 60));
       }
 
       var recEl = document.querySelector('#spLastRec, .sp-last-rec, .last-recitation');
       if (recEl && recEl.textContent) {
         var rtxt = recEl.textContent.replace(/\s+/g, ' ').trim();
-        if (rtxt) parts.push('📖 ' + rtxt.slice(0, 60));
+        if (rtxt) parts.push('' + rtxt.slice(0, 60));
       }
 
       var cN = (typeof NT !== 'undefined' && NT) ? Number(NT.chatUnread || 0) : 0;
       var aN = (typeof NT !== 'undefined' && NT) ? Number(NT.asgPending || 0) : 0;
 
-      if (cN > 0) parts.push('💬 رسائل: ' + cN);
-      if (aN > 0) parts.push('📝 واجبات: ' + aN);
+      if (cN > 0) parts.push('رسائل: ' + cN);
+      if (aN > 0) parts.push('واجبات: ' + aN);
 
       if (parts.length === 0) {
-        parts.push(uRole === 'student' ? '📖 متابعة الحفظ والمسابقات نشطة' : '📋 متابعة الحلقة والرسائل نشطة');
+        parts.push(uRole === 'student' ? 'متابعة الحفظ والمسابقات نشطة' : '📋 متابعة الحلقة والرسائل نشطة');
       }
 
       var title = uName + ' • مركز الكتاب';
