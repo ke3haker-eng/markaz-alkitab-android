@@ -12,11 +12,13 @@ android {
         applicationId = "com.markazalkitab.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "2.5.0"
+        versionCode = 2
+        versionName = "2.5.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        vectorCredentialsSupport = true
+        vectorDrawables {
+            useSupportLibrary = true
+        }
     }
 
     signingConfigs {
