@@ -4108,8 +4108,8 @@ function _renderMasoolStorageResult(r){
     const pct = Math.min(100, Math.round((total / quota) * 1000) / 10);
     const barColor = pct >= 85 ? '#ef4444' : pct >= 65 ? '#d97706' : '#0f766e';
 
-    let h = `
-      <div class="card" style="padding:18px;border-radius:18px;margin-bottom:16px">
+    box.innerHTML = `
+      <div class="card" style="padding:18px;border-radius:18px">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
           <span style="font-size:14px;font-weight:900;color:var(--ink)">إجمالي مساحة قاعدة البيانات (Supabase)</span>
           <span style="font-size:13px;font-weight:800;color:${barColor}">${pct}%</span>
@@ -4137,44 +4137,7 @@ function _renderMasoolStorageResult(r){
           <span style="padding:5px 10px;border-radius:999px;background:rgba(37,99,235,.1);color:#1d4ed8;font-weight:700">السجلات اليومية: ${_fmtBytes(r.records_table_bytes)}</span>
         </div>
       </div>
-
-      <h3 style="font-size:14px;font-weight:900;color:var(--ink);margin:0 0 10px">استهلاك كل مركز بالتفصيل</h3>
     `;
-
-    const centers = Array.isArray(r.centers) ? r.centers : [];
-    if(!centers.length){
-      h += '<div class="card" style="padding:24px;text-align:center;color:var(--muted)">لا توجد مراكز مسجلة</div>';
-    } else {
-      const maxCenterBytes = Math.max(1, ...centers.map(c => Number(c.total_bytes || 0)));
-      h += centers.map(c => {
-        const cTotal = Number(c.total_bytes || 0);
-        const cShare = Math.round((cTotal / maxCenterBytes) * 100);
-        return `<div class="card" style="padding:14px 16px;border-radius:16px;margin-bottom:10px">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
-            <div>
-              <div style="font-size:14px;font-weight:900;color:var(--ink)">${escHtml(c.name || 'مركز')}</div>
-              <div style="font-size:11px;color:var(--muted);font-weight:600">المدير: ${escHtml(c.manager_name || '—')} · الطلاب: ${c.students_count || 0}</div>
-            </div>
-            <div style="font-size:14px;font-weight:900;color:#0f766e">${_fmtBytes(cTotal)}</div>
-          </div>
-          <div style="width:100%;height:7px;border-radius:999px;background:rgba(15,23,42,.06);overflow:hidden;margin-bottom:10px">
-            <div style="width:${cShare}%;height:100%;background:#0f766e;border-radius:999px"></div>
-          </div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:11px;text-align:center">
-            <div style="padding:6px;border-radius:8px;background:rgba(217,119,6,.08);color:#92400e;font-weight:700">
-              الوسائط (${c.media_count || 0})<br>${_fmtBytes(c.media_bytes)}
-            </div>
-            <div style="padding:6px;border-radius:8px;background:rgba(16,185,129,.08);color:#065f46;font-weight:700">
-              الرسائل (${c.chat_count || 0})<br>${_fmtBytes(c.chat_bytes)}
-            </div>
-            <div style="padding:6px;border-radius:8px;background:rgba(37,99,235,.08);color:#1e40af;font-weight:700">
-              السجلات (${c.records_count || 0})<br>${_fmtBytes(c.records_bytes)}
-            </div>
-          </div>
-        </div>`;
-      }).join('');
-    }
-    box.innerHTML = h;
   } catch(e){
     const errTxt = (e && e.message) ? e.message : String(e || 'خطأ');
     box.innerHTML = '<div class="card" style="padding:20px;text-align:center;color:#dc2626;font-size:13px">' + escHtml(errTxt) + '</div>';
@@ -4182,6 +4145,7 @@ function _renderMasoolStorageResult(r){
 }
 
 window._onMasoolStorageResult = function(jsonStr){
+  if(window._masoolStorageTimer){ clearTimeout(window._masoolStorageTimer); window._masoolStorageTimer = null; }
   try {
     const r = typeof jsonStr === 'string' ? JSON.parse(jsonStr) : jsonStr;
     _renderMasoolStorageResult(r);
@@ -4193,15 +4157,20 @@ window._onMasoolStorageResult = function(jsonStr){
 async function loadMasoolStorage(){
   const box = document.getElementById('masoolStorageBody');
   if(!box) return;
-  box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)"><svg class="ic"><use href="#i-hourglass"/></svg> جارٍ فحص المساحة (2.5.21)...</div>';
+  box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)"><svg class="ic"><use href="#i-hourglass"/></svg> جارٍ فحص المساحة (2.5.23)...</div>';
+  if(window._masoolStorageTimer) clearTimeout(window._masoolStorageTimer);
+  window._masoolStorageTimer = setTimeout(() => {
+    const b = document.getElementById('masoolStorageBody');
+    if(b && b.textContent.indexOf('جارٍ فحص المساحة') !== -1){
+      b.innerHTML = '<div class="card" style="padding:20px;text-align:center;color:#dc2626;font-size:13px">انتهت مهلة الاتصال — تأكد من الإنترنت أو أعد تشغيل SQL المبسط في Supabase ثم اضغط تحديث</div>';
+    }
+  }, 6000);
+
   try {
     const tok = (typeof _authToken !== 'undefined' && _authToken) ? _authToken : (function(){ try { return JSON.parse(localStorage.getItem('ridwan_session')||'{}').token || ''; } catch(e){ return ''; } })();
     if(!tok){
+      clearTimeout(window._masoolStorageTimer);
       box.innerHTML = '<div class="card" style="padding:20px;text-align:center;color:#dc2626;font-size:13px">لا يوجد رمز جلسة — يرجى تسجيل الخروج ثم الدخول مجدداً بحساب المالك</div>';
-      return;
-    }
-    if(window.AndroidBridge && typeof window.AndroidBridge.fetchMasoolStorage === 'function'){
-      window.AndroidBridge.fetchMasoolStorage(SUPABASE_URL, SUPABASE_KEY, tok);
       return;
     }
     const resp = await fetch(SUPABASE_URL + '/rest/v1/rpc/masool_storage_stats', {
@@ -4213,10 +4182,12 @@ async function loadMasoolStorage(){
       },
       body: JSON.stringify({ p_token: tok })
     });
+    clearTimeout(window._masoolStorageTimer);
     const txt = await resp.text();
     if(!resp.ok) throw new Error('HTTP ' + resp.status + ': ' + txt.slice(0, 180));
     _renderMasoolStorageResult(JSON.parse(txt));
   } catch(e){
+    clearTimeout(window._masoolStorageTimer);
     const errTxt = (e && (e.message || e.details || e.hint)) ? (e.message || e.details || e.hint) : String(e || 'خطأ غير معروف');
     box.innerHTML = '<div class="card" style="padding:20px;text-align:center;color:#dc2626;font-size:13px">تعذر تحميل إحصائيات التخزين:<br><code style="font-size:11px;direction:ltr;display:inline-block;margin-top:6px">' + escHtml(errTxt) + '</code></div>';
   }
@@ -14197,7 +14168,7 @@ window.addEventListener('appinstalled', () => {
   toast('✅ نظام الرضوان — تم التثبيت بنجاح 🎉');
 });
 </script>
-<script src="competition.js?v=2.5.21"></script>
+<script src="competition.js?v=2.5.23"></script>
 <script>
 function _togglePwEye(id, btn){
   var inp = document.getElementById(id);
