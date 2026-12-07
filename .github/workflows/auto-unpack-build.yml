@@ -1,4 +1,4 @@
-name: Auto Unpack ZIP & Build Markaz APK + AAB
+name: Auto Unpack & Build Android + Windows
 
 on:
   push:
@@ -40,8 +40,10 @@ jobs:
           rm -rf "$SRC_DIR/.github/workflows"
           cp -a "$SRC_DIR"/. .
 
-          if [ -d "web/app" ] && [ -d "android/app/src/main/assets/web" ]; then
-            cp -a web/app/. android/app/src/main/assets/web/
+          if [ -d "web/app" ]; then
+            [ -d "android/app/src/main/assets/web" ] && cp -a web/app/. android/app/src/main/assets/web/
+            [ -d "desktop-electron/web" ] && cp -a web/app/. desktop-electron/web/
+            [ -d "desktop-tauri/web" ] && cp -a web/app/. desktop-tauri/web/
           fi
 
           rm -f markaz-alkitab*.zip
@@ -85,19 +87,81 @@ jobs:
         id: ver
         run: |
           VERSION=$(grep -E 'versionName\s*=' app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')
-          if [ -z "$VERSION" ]; then VERSION="2.5.4"; fi
+          if [ -z "$VERSION" ]; then VERSION="2.5.25"; fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           cp app/build/outputs/apk/debug/app-debug.apk "app/build/outputs/apk/debug/markaz-alkitab-v${VERSION}.apk"
           cp app/build/outputs/bundle/release/app-release.aab "app/build/outputs/bundle/release/markaz-alkitab-v${VERSION}.aab"
-      - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: markaz-alkitab-apk-v${{ steps.ver.outputs.version }}
           path: android/app/build/outputs/apk/debug/markaz-alkitab-v*.apk
           if-no-files-found: error
-      - name: Upload Google Play AAB Artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: markaz-alkitab-aab-v${{ steps.ver.outputs.version }}
           path: android/app/build/outputs/bundle/release/markaz-alkitab-v*.aab
+          if-no-files-found: error
+
+  windows-electron-build:
+    needs: unpack-and-sync
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop-electron
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install dependencies
+        run: npm install
+      - name: Build Electron 22 Windows 7/8/10/11 Installer
+        run: npm run dist
+      - name: Read version
+        id: ver
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: markaz-alkitab-win7-8-setup-v${{ steps.ver.outputs.version }}
+          path: desktop-electron/dist/markaz-alkitab-win7-8-setup-*.exe
+          if-no-files-found: error
+
+  windows-tauri-build:
+    needs: unpack-and-sync
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop-tauri
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: desktop-tauri/src-tauri
+      - name: Install Tauri CLI
+        run: npm install
+      - name: Build Tauri Windows 10/11 Installer
+        run: npx tauri build
+      - name: Read version and rename setup EXE
+        id: ver
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          SRC_EXE=$(ls src-tauri/target/release/bundle/nsis/*-setup.exe | head -n 1)
+          cp "$SRC_EXE" "src-tauri/target/release/bundle/nsis/markaz-alkitab-win10-11-setup-v${VERSION}.exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: markaz-alkitab-win10-11-setup-v${{ steps.ver.outputs.version }}
+          path: desktop-tauri/src-tauri/target/release/bundle/nsis/markaz-alkitab-win10-11-setup-*.exe
           if-no-files-found: error
