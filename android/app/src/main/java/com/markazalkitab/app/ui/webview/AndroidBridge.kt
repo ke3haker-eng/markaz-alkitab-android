@@ -6,6 +6,7 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.webkit.JavascriptInterface
+import android.webkit.WebView
 import android.widget.Toast
 import com.markazalkitab.app.data.AppPreferences
 import com.markazalkitab.app.notifications.NotificationHelper
@@ -13,14 +14,84 @@ import com.markazalkitab.app.notifications.NotificationMonitorService
 import com.markazalkitab.app.notifications.NotificationSyncWorker
 import com.markazalkitab.app.utils.FileHelper
 import com.markazalkitab.app.utils.PermissionHelper
+import org.json.JSONObject
+import java.io.BufferedReader
+import java.io.OutputStreamWriter
+import java.net.HttpURLConnection
+import java.net.URL
 
 class AndroidBridge(
     private val context: Context,
     private val prefs: AppPreferences,
+    private val webView: WebView,
     private val onRequestNotificationPermission: () -> Unit,
     private val onOpenNativeSettings: () -> Unit
 ) {
     private val mainHandler = Handler(Looper.getMainLooper())
+
+    @JavascriptInterface
+    fun fetchMasoolStorage(supabaseUrl: String?, supabaseKey: String?, token: String?) {
+        Thread {
+            val baseUrl = (supabaseUrl ?: "").trim().trimEnd('/')
+            val apiKey = (supabaseKey ?: "").trim()
+            val tok = (token ?: "").trim()
+            var resultJson: String
+            try {
+                if (baseUrl.isBlank() || apiKey.isBlank() || tok.isBlank()) {
+                    resultJson = JSONObject()
+                        .put("ok", false)
+                        .put("error", "missing_credentials")
+                        .toString()
+                } else {
+                    val url = URL("$baseUrl/rest/v1/rpc/masool_storage_stats")
+                    val conn = (url.openConnection() as HttpURLConnection).apply {
+                        requestMethod = "POST"
+                        connectTimeout = 8000
+                        readTimeout = 8000
+                        doOutput = true
+                        setRequestProperty("apikey", apiKey)
+                        setRequestProperty("Authorization", "Bearer $apiKey")
+                        setRequestProperty("Content-Type", "application/json")
+                    }
+                    try {
+                        val payload = JSONObject().put("p_token", tok).toString()
+                        OutputStreamWriter(conn.outputStream, Charsets.UTF_8).use { w ->
+                            w.write(payload)
+                            w.flush()
+                        }
+                        val code = conn.responseCode
+                        val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+                        val body = if (stream != null) {
+                            BufferedReader(stream.reader(Charsets.UTF_8)).use { it.readText() }
+                        } else ""
+                        resultJson = if (code in 200..299 && body.isNotBlank()) {
+                            body
+                        } else {
+                            JSONObject()
+                                .put("ok", false)
+                                .put("error", "HTTP $code: ${body.take(180)}")
+                                .toString()
+                        }
+                    } finally {
+                        conn.disconnect()
+                    }
+                }
+            } catch (e: Exception) {
+                resultJson = JSONObject()
+                    .put("ok", false)
+                    .put("error", e.message ?: "network_error")
+                    .toString()
+            }
+
+            val quoted = JSONObject.quote(resultJson)
+            mainHandler.post {
+                webView.evaluateJavascript(
+                    "if(window._onMasoolStorageResult){window._onMasoolStorageResult($quoted);}",
+                    null
+                )
+            }
+        }.start()
+    }
 
     @JavascriptInterface
     fun openNativeSettings() {
