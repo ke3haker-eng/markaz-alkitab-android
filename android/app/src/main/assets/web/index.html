@@ -4101,7 +4101,7 @@ async function loadMasoolStorage(){
       return;
     }
     const ac = new AbortController();
-    const timer = setTimeout(() => ac.abort(), 12000);
+    const timer = setTimeout(() => ac.abort(), 8000);
     let r;
     try {
       const resp = await fetch(SUPABASE_URL + '/rest/v1/rpc/masool_storage_stats', {
@@ -14184,7 +14184,7 @@ window.addEventListener('appinstalled', () => {
   toast('✅ نظام الرضوان — تم التثبيت بنجاح 🎉');
 });
 </script>
-<script src="competition.js?v=2.5.19"></script>
+<script src="competition.js?v=2.5.20"></script>
 <script>
 function _togglePwEye(id, btn){
   var inp = document.getElementById(id);

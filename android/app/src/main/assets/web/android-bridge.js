@@ -5,6 +5,21 @@
   var bridge = window.AndroidBridge;
   if (!bridge) return;
 
+  // 0. Disable Service Worker caching inside Android APK (assets are already local)
+  try {
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        regs.forEach(function (r) { r.unregister(); });
+      });
+    }
+    if (window.caches && caches.keys) {
+      caches.keys().then(function (keys) {
+        keys.forEach(function (k) { caches.delete(k); });
+      });
+    }
+  } catch (e) {}
+
+
   // 1. Native Notification polyfill for WebView
   function AndroidNotification(title, options) {
     options = options || {};
