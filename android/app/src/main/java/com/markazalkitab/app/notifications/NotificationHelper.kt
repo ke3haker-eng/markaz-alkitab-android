@@ -116,6 +116,7 @@ object NotificationHelper {
     }
 
     fun refreshServiceNotification(context: Context) {
+        if (FcmTokenManager.isFcmActive(context)) return
         val prefs = AppPreferences(context)
         if (!prefs.notificationsEnabled || prefs.authToken.isBlank()) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

@@ -35,6 +35,7 @@ import androidx.core.os.LocaleListCompat
 import com.markazalkitab.app.data.AppLanguage
 import com.markazalkitab.app.data.AppPreferences
 import com.markazalkitab.app.data.ThemeMode
+import com.markazalkitab.app.notifications.FcmTokenManager
 import com.markazalkitab.app.notifications.NotificationMonitorService
 import com.markazalkitab.app.notifications.NotificationSyncWorker
 import com.markazalkitab.app.ui.onboarding.OnboardingScreen
@@ -221,8 +222,13 @@ class MainActivity : AppCompatActivity() {
                                     prefs.notificationsEnabled = enabled
                                     notificationsEnabled = enabled
                                     if (enabled) {
-                                        NotificationSyncWorker.schedule(this@MainActivity)
-                                        NotificationMonitorService.start(this@MainActivity)
+                                        if (FcmTokenManager.isFcmActive(this@MainActivity)) {
+                                            NotificationMonitorService.stop(this@MainActivity)
+                                            FcmTokenManager.syncTokenWithSupabase(this@MainActivity)
+                                        } else {
+                                            NotificationSyncWorker.schedule(this@MainActivity)
+                                            NotificationMonitorService.start(this@MainActivity)
+                                        }
                                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                                             !PermissionHelper.hasNotificationPermission(this@MainActivity)
                                         ) {
@@ -250,7 +256,12 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         val prefs = AppPreferences(this)
         if (prefs.notificationsEnabled && prefs.authToken.isNotBlank()) {
-            NotificationMonitorService.start(this)
+            if (FcmTokenManager.isFcmActive(this)) {
+                NotificationMonitorService.stop(this)
+                FcmTokenManager.syncTokenWithSupabase(this)
+            } else {
+                NotificationMonitorService.start(this)
+            }
         }
     }
 

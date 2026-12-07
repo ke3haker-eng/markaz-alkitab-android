@@ -9,6 +9,7 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.widget.Toast
 import com.markazalkitab.app.data.AppPreferences
+import com.markazalkitab.app.notifications.FcmTokenManager
 import com.markazalkitab.app.notifications.NotificationHelper
 import com.markazalkitab.app.notifications.NotificationMonitorService
 import com.markazalkitab.app.notifications.NotificationSyncWorker
@@ -121,15 +122,19 @@ class AndroidBridge(
         if (!authToken.isNullOrBlank()) {
             prefs.authToken = authToken.trim()
             prefs.userRole = (userRole ?: "").trim()
-            if (prefs.notificationsEnabled) {
+            FcmTokenManager.syncTokenWithSupabase(context)
+            if (prefs.notificationsEnabled && !FcmTokenManager.isFcmActive(context)) {
                 NotificationSyncWorker.schedule(context)
                 mainHandler.post { NotificationMonitorService.start(context) }
+            } else {
+                mainHandler.post { NotificationMonitorService.stop(context) }
             }
         }
     }
 
     @JavascriptInterface
     fun clearAuthSession() {
+        FcmTokenManager.unregisterFromSupabase(context)
         prefs.clearSession()
         mainHandler.post { NotificationMonitorService.stop(context) }
     }

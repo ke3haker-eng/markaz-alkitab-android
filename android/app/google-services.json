@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "792799385159",
+    "project_id": "al-ridwan-c09c1",
+    "storage_bucket": "al-ridwan-c09c1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:792799385159:android:e31649854701ca4de18362",
+        "android_client_info": {
+          "package_name": "com.markazalkitab.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCbZ7GZI1hpqEGdYGK7lKd2JpKpXnSjDbM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -32,7 +32,7 @@ class NotificationMonitorService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val prefs = AppPreferences(this)
-        if (!prefs.notificationsEnabled || prefs.authToken.isBlank()) {
+        if (FcmTokenManager.isFcmActive(this) || !prefs.notificationsEnabled || prefs.authToken.isBlank()) {
             stopSelf()
             return START_NOT_STICKY
         }
@@ -79,6 +79,10 @@ class NotificationMonitorService : Service() {
         private const val POLL_INTERVAL_MS = 5_000L
 
         fun start(context: Context) {
+            if (FcmTokenManager.isFcmActive(context)) {
+                stop(context)
+                return
+            }
             val prefs = AppPreferences(context)
             if (!prefs.notificationsEnabled || prefs.authToken.isBlank()) return
             val intent = Intent(context, NotificationMonitorService::class.java)

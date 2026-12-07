@@ -10,7 +10,7 @@ class BootReceiver : BroadcastReceiver() {
         val action = intent?.action ?: return
         if (action == Intent.ACTION_BOOT_COMPLETED || action == Intent.ACTION_MY_PACKAGE_REPLACED) {
             val prefs = AppPreferences(context)
-            if (prefs.notificationsEnabled && prefs.authToken.isNotBlank()) {
+            if (prefs.notificationsEnabled && prefs.authToken.isNotBlank() && !FcmTokenManager.isFcmActive(context)) {
                 NotificationSyncWorker.schedule(context)
                 NotificationMonitorService.start(context)
             }

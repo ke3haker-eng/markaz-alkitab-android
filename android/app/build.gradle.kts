@@ -12,8 +12,8 @@ android {
         applicationId = "com.markazalkitab.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 29
-        versionName = "2.5.28"
+        versionCode = 31
+        versionName = "2.5.30"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -94,9 +94,15 @@ dependencies {
     // WebView Asset Loader
     implementation("androidx.webkit:webkit:1.12.1")
 
-    // Background Notification Sync
+    // Background Notification Sync & Firebase Cloud Messaging (FCM)
     implementation("androidx.work:work-runtime-ktx:2.9.1")
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation("com.google.firebase:firebase-messaging")
 
     // Unit Tests
     testImplementation("junit:junit:4.13.2")
+}
+
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
 }

@@ -64,6 +64,10 @@ class AppPreferences(context: Context) {
         get() = prefs.getString(KEY_AUTH_TOKEN, "") ?: ""
         set(value) = prefs.edit().putString(KEY_AUTH_TOKEN, value).apply()
 
+    var fcmToken: String
+        get() = prefs.getString(KEY_FCM_TOKEN, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_FCM_TOKEN, value).apply()
+
     var lastUnreadCount: Int
         get() = prefs.getInt(KEY_LAST_UNREAD, 0)
         set(value) = prefs.edit().putInt(KEY_LAST_UNREAD, value.coerceAtLeast(0)).apply()
@@ -103,6 +107,7 @@ class AppPreferences(context: Context) {
         private const val KEY_SUPABASE_URL = "supabase_url"
         private const val KEY_SUPABASE_KEY = "supabase_key"
         private const val KEY_AUTH_TOKEN = "auth_token"
+        private const val KEY_FCM_TOKEN = "fcm_token"
         private const val KEY_LAST_UNREAD = "last_unread_count"
         private const val KEY_LAST_ASG = "last_asg_count"
         private const val KEY_SUMMARY_TITLE = "status_summary_title"
