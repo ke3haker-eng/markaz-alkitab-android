@@ -4096,7 +4096,32 @@ async function loadMasoolStorage(){
   box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)"><svg class="ic"><use href="#i-hourglass"/></svg> جارٍ فحص المساحة...</div>';
   try {
     const tok = (typeof _authToken !== 'undefined' && _authToken) ? _authToken : (function(){ try { return JSON.parse(localStorage.getItem('ridwan_session')||'{}').token || ''; } catch(e){ return ''; } })();
-    const r = await _rpc('masool_storage_stats', { p_token: tok });
+    if(!tok){
+      box.innerHTML = '<div class="card" style="padding:20px;text-align:center;color:#dc2626;font-size:13px">لا يوجد رمز جلسة — يرجى تسجيل الخروج ثم الدخول مجدداً بحساب المالك</div>';
+      return;
+    }
+    const ac = new AbortController();
+    const timer = setTimeout(() => ac.abort(), 12000);
+    let r;
+    try {
+      const resp = await fetch(SUPABASE_URL + '/rest/v1/rpc/masool_storage_stats', {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_KEY,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ p_token: tok }),
+        signal: ac.signal
+      });
+      const txt = await resp.text();
+      if(!resp.ok){
+        throw new Error('HTTP ' + resp.status + ': ' + txt.slice(0, 180));
+      }
+      r = JSON.parse(txt);
+    } finally {
+      clearTimeout(timer);
+    }
     if(!r || !r.ok){
       const errCode = (r && r.error) ? r.error : 'unknown';
       const msg = (errCode === 'auth' || errCode === 'forbidden')
@@ -14159,7 +14184,7 @@ window.addEventListener('appinstalled', () => {
   toast('✅ نظام الرضوان — تم التثبيت بنجاح 🎉');
 });
 </script>
-<script src="competition.js?v=2.5.18"></script>
+<script src="competition.js?v=2.5.19"></script>
 <script>
 function _togglePwEye(id, btn){
   var inp = document.getElementById(id);
