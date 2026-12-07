@@ -515,7 +515,14 @@ function sAsgForm(){
       return `<div class="cu-opt ${cls}" style="justify-content:center" ${sub ? '' : `data-act="tf" data-q="${q.id}" data-v="${o[0]}"`}>${o[1]}</div>`; }).join('')}</div>`;
     else inner = sub ? `<div class="cu-opt" style="cursor:default;white-space:pre-wrap">${E(mine || '— لم تُجب —')}</div>`
       : `<textarea class="cu-ta" data-q="${q.id}" placeholder="اكتب إجابتك هنا">${E(S.ans[q.id] || '')}</textarea>`;
-    return `<div class="cu-q"><div class="cu-row" style="justify-content:space-between;font-size:13px;font-weight:900"><span>${AD(i + 1)}. ${E(q.prompt)}</span><span class="cu-mut">${NF(q.points)} د${sub && g != null ? ' · نلت ' + NF(g) : ''}</span></div>${inner}</div>`;
+    return `<div class="cu-q" style="padding:14px;border-radius:16px">
+      <div class="cu-row" style="justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:rgba(16,185,129,.15);color:#10b981;font-size:11.5px;font-weight:800">السؤال ${AD(i + 1)}</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:rgba(37,99,235,.14);color:#60a5fa;font-size:11.5px;font-weight:800">${NF(q.points)} درجة${sub && g != null ? ' · نلت ' + NF(g) : ''}</span>
+      </div>
+      <div style="margin:0 0 12px;padding:12px 14px;border-radius:12px;border-right:4px solid #10b981;background:rgba(16,185,129,.08);font-size:15px;font-weight:800;line-height:1.7">${E(q.prompt)}</div>
+      ${inner}
+    </div>`;
   }).join('');
   if(!sub){
     const closed = a.status === 'closed';
@@ -678,7 +685,7 @@ const TH = {
   p_more: () => auditView(true),
   /* الواجبات */
   a_new: () => aForm(null), a_edit: t => aForm(t.dataset.id), a_res: t => aResults(t.dataset.id), a_stat: t => aStatus(t.dataset.id, t.dataset.s), a_del: t => aDelete(t.dataset.id),
-  a_q: t => aQAdd(t.dataset.t), a_qdel: t => { A.qs.splice(Number(t.dataset.i), 1); aQRender(); }, a_qup: t => { const i = Number(t.dataset.i); if(i > 0){ [A.qs[i - 1], A.qs[i]] = [A.qs[i], A.qs[i - 1]]; aQRender(); } },
+  a_q: t => aQAdd(t.dataset.t), a_import: () => aQuickImportModal(), a_qdel: t => { A.qs.splice(Number(t.dataset.i), 1); aQRender(); }, a_qup: t => { const i = Number(t.dataset.i); if(i > 0){ [A.qs[i - 1], A.qs[i]] = [A.qs[i], A.qs[i - 1]]; aQRender(); } },
   a_qdn: t => { const i = Number(t.dataset.i); if(i < A.qs.length - 1){ [A.qs[i + 1], A.qs[i]] = [A.qs[i], A.qs[i + 1]]; aQRender(); } },
   a_optadd: t => { A.qs[Number(t.dataset.i)].options.push(''); aQRender(); }, a_optdel: t => { const q = A.qs[Number(t.dataset.i)]; q.options.splice(Number(t.dataset.o), 1); if(q.correct >= q.options.length) q.correct = 0; aQRender(); },
   a_save: t => aSave(t.closest('.cu-modal'), false), a_pub: t => aSave(t.closest('.cu-modal'), true), a_sub: t => aSubmission(t.dataset.id, t.dataset.s), a_grade: t => aGrade(t.dataset.id, t.dataset.s),
@@ -1443,7 +1450,7 @@ function aRender(m){
       <label class="cu-row" style="margin-top:10px"><input type="checkbox" data-a="reveal" ${A.reveal ? 'checked' : ''}> <span style="font-size:12.5px;font-weight:700">إظهار الإجابات الصحيحة للطالب بعد التسليم</span></label>
       <label class="cu-row" style="margin-top:6px"><input type="checkbox" data-a="late" ${A.late ? 'checked' : ''}> <span style="font-size:12.5px;font-weight:700">السماح بالتسليم بعد الموعد (يُعلَّم «متأخر»)</span></label></div>
     <div class="cu-card"><div class="cu-h">الأسئلة</div>${A.hasSub ? '<div class="cu-warn">وصلت إجابات لهذا الواجب — لا يمكن تغيير الأسئلة، ويمكنك تعديل العنوان والموعد والإعدادات فقط.</div>' : ''}<div id="aQs"></div>
-      ${A.hasSub ? '' : `<div class="cu-row wrap" style="margin-top:8px"><button class="cu-btn sec sm" data-act="a_q" data-t="mcq">＋ اختيار من متعدد</button><button class="cu-btn sec sm" data-act="a_q" data-t="truefalse">＋ صح / خطأ</button><button class="cu-btn sec sm" data-act="a_q" data-t="text">＋ سؤال مقالي</button></div>`}</div>
+      ${A.hasSub ? '' : `<div class="cu-row wrap" style="margin-top:8px"><button class="cu-btn sec sm" data-act="a_q" data-t="mcq">＋ اختيار من متعدد</button><button class="cu-btn sec sm" data-act="a_q" data-t="truefalse">＋ صح / خطأ</button><button class="cu-btn sec sm" data-act="a_q" data-t="text">＋ سؤال مقالي</button><button type="button" class="cu-btn sm" data-act="a_import" style="background:#0f766e"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> استيراد سريع للأسئلة</button></div>`}</div>
     <div id="aErr" class="cu-err" style="display:none"></div>
     <div class="cu-grid2"><button class="cu-btn sec" onclick="this.closest('.cu-modal').remove()">إلغاء</button><button class="cu-btn" data-act="a_save"><svg class="ic"><use href="#i-save"/></svg> حفظ</button></div>
     ${A.status !== 'published' ? '<button class="cu-btn full" data-act="a_pub" style="margin-top:8px;background:linear-gradient(135deg,#d97706,#ea580c)"><svg class="ic"><use href="#i-zap"/></svg> حفظ ونشر للطلاب</button>' : ''}`;
@@ -1455,6 +1462,139 @@ function aStu(){
   const list = (T.roster.students || []).filter(s => String(s.halaqa_id) === A.halaqa);
   box.innerHTML = list.map(s => `<label class="cu-row" style="padding:5px 0"><input type="checkbox" data-as="${E(s.id)}" ${A.stu.has(s.id) ? 'checked' : ''}> <span style="font-size:12.5px;font-weight:700">${E(s.name)}</span></label>`).join('') || '<div class="cu-mut">لا يوجد طلاب.</div>';
 }
+
+function aParseBulkQuestions(raw){
+  const txt = String(raw || '').trim();
+  if(!txt) return [];
+  if(txt.startsWith('[') || txt.startsWith('{')){
+    let arr = JSON.parse(txt);
+    if(!Array.isArray(arr)) arr = [arr];
+    return arr.map(item => {
+      const t = String(item.qtype || item.type || '').toLowerCase();
+      const prompt = String(item.prompt || item.q || item.question || '').trim();
+      const pts = Math.max(0.5, Number(item.points || item.pts || item.score || 1) || 1);
+      if(!prompt) return null;
+      if(t === 'tf' || t === 'truefalse' || t === 'true_false'){
+        const c = item.correct === true || item.correct === 'true' || item.correct === 'صح' || item.correct === 1;
+        return { qtype: 'truefalse', prompt, options: [], correct: c, points: pts };
+      }
+      if(t === 'text' || t === 'essay' || !Array.isArray(item.options) || !item.options.length){
+        return { qtype: 'text', prompt, options: [], correct: '', points: pts };
+      }
+      const opts = item.options.map(o => String(o || '').trim()).filter(Boolean).slice(0, 6);
+      if(opts.length < 2) return null;
+      let corr = Number(item.correct ?? item.answer ?? 0);
+      if(isNaN(corr) || corr < 0 || corr >= opts.length) corr = 0;
+      return { qtype: 'mcq', prompt, options: opts, correct: corr, points: pts };
+    }).filter(Boolean);
+  }
+
+  // Simple readable text format separated by blank lines or ---
+  const blocks = txt.split(/\n\s*---\s*\n|\n\s*\n+/).map(b => b.trim()).filter(Boolean);
+  const out = [];
+  blocks.forEach(block => {
+    const lines = block.split(/\n/).map(l => l.trim()).filter(Boolean);
+    if(!lines.length) return;
+    let first = lines[0];
+    let pts = 1;
+    const ptsMatch = first.match(/\[(\d+(?:\.\d+)?)\]\s*$/);
+    if(ptsMatch){
+      pts = Math.max(0.5, Number(ptsMatch[1]) || 1);
+      first = first.slice(0, ptsMatch.index).trim();
+    }
+    const isEssayPrefix = /^(مقالي|essay)\s*[:：]/i.test(first);
+    const isTfPrefix = /^(صح\s*\/\s*خطأ|صح وخطأ|tf)\s*[:：]/i.test(first);
+    first = first.replace(/^(س|سؤال|مقالي|صح\s*\/\s*خطأ|صح وخطأ|q|tf|essay)\s*[:：\.]\s*/i, '').trim();
+
+    if(isEssayPrefix || (lines.length === 1 && !isTfPrefix && first.indexOf('|') === -1)){
+      if(first) out.push({ qtype: 'text', prompt: first, options: [], correct: '', points: isEssayPrefix ? pts : Math.max(pts, 1) });
+      return;
+    }
+
+    if(isTfPrefix){
+      let ans = true;
+      if(first.indexOf('|') !== -1){
+        const parts = first.split('|');
+        first = parts[0].trim();
+        ans = !/(خطأ|false|no|0)/i.test(parts[1] || '');
+      } else if(lines.length > 1){
+        const optLine = lines.find(l => /^[*✓✔]/.test(l) || /\(صح\)|✓/.test(l)) || lines[1];
+        ans = !/(خطأ|false)/i.test(optLine);
+      }
+      if(first) out.push({ qtype: 'truefalse', prompt: first, options: [], correct: ans, points: pts });
+      return;
+    }
+
+    // Check if options are just صح / خطأ
+    const optLines = lines.slice(1);
+    const cleanOpts = [];
+    let correctIdx = 0;
+    optLines.forEach(l => {
+      const isCorr = /^[*✓✔]/.test(l) || /\(صح\)|✓|✔/.test(l);
+      let cleaned = l.replace(/^[-•*✓✔\d\.\)]+\s*/, '').replace(/\(صح\)|✓|✔/g, '').trim();
+      if(cleaned){
+        if(isCorr) correctIdx = cleanOpts.length;
+        cleanOpts.push(cleaned);
+      }
+    });
+
+    if(cleanOpts.length === 2 && cleanOpts.every(o => /^(صح|صحيح|خطأ|خاطئ)$/i.test(o))){
+      const isTrue = /^(صح|صحيح)$/i.test(cleanOpts[correctIdx]);
+      out.push({ qtype: 'truefalse', prompt: first, options: [], correct: isTrue, points: pts });
+    } else if(cleanOpts.length >= 2){
+      out.push({ qtype: 'mcq', prompt: first, options: cleanOpts.slice(0, 6), correct: correctIdx, points: pts });
+    } else {
+      out.push({ qtype: 'text', prompt: first, options: [], correct: '', points: pts });
+    }
+  });
+  return out;
+}
+
+function aQuickImportModal(){
+  const sampleText = `س: ما حكم الوضوء للصلاة؟ [2]\n- مستحب\n* واجب\n- مكروه\n- مباح\n\nصح/خطأ: قراءة القرآن بدون مس المصحف جائزة بدون وضوء [1]\n* صح\n\nمقالي: اذكر شروط الوضوء باختصار [3]`;
+  const md = modal(`<h3>استيراد سريع للأسئلة</h3>
+    <div style="font-size:12px;color:var(--cu-muted);line-height:1.7;margin-bottom:8px">
+      الصق الأسئلة بالصيغة النصية البسيطة (ضع <b>*</b> قبل الإجابة الصحيحة، و<b>[الدرجة]</b> اختيارياً) أو بصيغة <b>JSON</b>:
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:8px">
+      <button type="button" class="cu-btn sec sm" id="aImpFillSample">إدراج نموذج للتوضيح</button>
+      <button type="button" class="cu-btn sec sm" id="aImpCopySample">نسخ النموذج</button>
+    </div>
+    <textarea class="cu-ta" id="aImpBox" style="min-height:190px;font-size:12.5px" placeholder="الصق الأسئلة هنا..."></textarea>
+    <div id="aImpErr" class="cu-err" style="display:none;margin-top:8px"></div>
+    <div class="cu-grid2" style="margin-top:10px">
+      <button type="button" class="cu-btn sec" id="aImpAppend">إضافة للأسئلة الحالية</button>
+      <button type="button" class="cu-btn" id="aImpReplace">استبدال الأسئلة الحالية</button>
+    </div>`);
+  const box = md.querySelector('#aImpBox');
+  const err = md.querySelector('#aImpErr');
+  md.querySelector('#aImpFillSample').onclick = () => { box.value = sampleText; };
+  md.querySelector('#aImpCopySample').onclick = () => {
+    try { navigator.clipboard.writeText(sampleText); toast2('تم نسخ النموذج'); } catch(e){ box.value = sampleText; }
+  };
+  function applyImport(replaceMode){
+    err.style.display = 'none';
+    try {
+      const parsed = aParseBulkQuestions(box.value);
+      if(!parsed.length){
+        err.textContent = 'لم يتم التعرف على أي سؤال صالح — تأكد من الصيغة أو أدرج النموذج';
+        err.style.display = 'block';
+        return;
+      }
+      if(replaceMode) A.qs = parsed;
+      else A.qs = A.qs.concat(parsed);
+      md.remove();
+      aQRender();
+      toast2('تم استيراد ' + AD(parsed.length) + ' سؤال بنجاح');
+    } catch(e){
+      err.textContent = 'خطأ في تنسيق النص أو JSON: ' + e.message;
+      err.style.display = 'block';
+    }
+  }
+  md.querySelector('#aImpAppend').onclick = () => applyImport(false);
+  md.querySelector('#aImpReplace').onclick = () => applyImport(true);
+}
+
 function aQAdd(t){ A.qs.push(t === 'mcq' ? {qtype: 'mcq', prompt: '', options: ['', ''], correct: 0, points: 1} : t === 'truefalse' ? {qtype: 'truefalse', prompt: '', options: [], correct: true, points: 1} : {qtype: 'text', prompt: '', options: [], correct: '', points: 2}); aQRender(); }
 function aQRender(){
   const box = $('aQs'); if(!box) return;

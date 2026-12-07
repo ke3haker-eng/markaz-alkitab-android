@@ -1,6 +1,6 @@
 {
   "name": "markaz-alkitab-tauri",
-  "version": "2.5.27",
+  "version": "2.5.28",
   "private": true,
   "scripts": {
     "tauri": "tauri"
