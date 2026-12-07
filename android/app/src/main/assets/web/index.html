@@ -4095,9 +4095,14 @@ async function loadMasoolStorage(){
   if(!box) return;
   box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)"><svg class="ic"><use href="#i-hourglass"/></svg> جارٍ فحص المساحة...</div>';
   try {
-    const r = await _rpcT('masool_storage_stats', {}, true);
+    const tok = (typeof _authToken !== 'undefined' && _authToken) ? _authToken : (function(){ try { return JSON.parse(localStorage.getItem('ridwan_session')||'{}').token || ''; } catch(e){ return ''; } })();
+    const r = await _rpc('masool_storage_stats', { p_token: tok });
     if(!r || !r.ok){
-      box.innerHTML = '<div class="card" style="padding:20px;text-align:center;color:var(--muted);font-size:13px">يرجى تشغيل ملف <code>sql/08_masool_storage.sql</code> في Supabase SQL Editor لتفعيل إحصائيات التخزين.</div>';
+      const errCode = (r && r.error) ? r.error : 'unknown';
+      const msg = (errCode === 'auth' || errCode === 'forbidden')
+        ? 'انتهت جلسة المالك — يرجى تسجيل الخروج ثم الدخول مجدداً بحساب المالك'
+        : ('خطأ من قاعدة البيانات: ' + escHtml(String(errCode)));
+      box.innerHTML = '<div class="card" style="padding:20px;text-align:center;color:#dc2626;font-size:13px">' + msg + '</div>';
       return;
     }
     const total = Number(r.total_bytes || 0);
@@ -4174,7 +4179,8 @@ async function loadMasoolStorage(){
     }
     box.innerHTML = h;
   } catch(e){
-    box.innerHTML = '<div class="card" style="padding:20px;text-align:center;color:#dc2626;font-size:13px">تعذر تحميل إحصائيات التخزين — تأكد من تشغيل 08_masool_storage.sql في Supabase</div>';
+    const errTxt = (e && (e.message || e.details || e.hint)) ? (e.message || e.details || e.hint) : String(e || 'خطأ غير معروف');
+    box.innerHTML = '<div class="card" style="padding:20px;text-align:center;color:#dc2626;font-size:13px">تعذر تحميل إحصائيات التخزين:<br><code style="font-size:11px;direction:ltr;display:inline-block;margin-top:6px">' + escHtml(errTxt) + '</code></div>';
   }
 }
 
@@ -14153,7 +14159,7 @@ window.addEventListener('appinstalled', () => {
   toast('✅ نظام الرضوان — تم التثبيت بنجاح 🎉');
 });
 </script>
-<script src="competition.js?v=2.5.17"></script>
+<script src="competition.js?v=2.5.18"></script>
 <script>
 function _togglePwEye(id, btn){
   var inp = document.getElementById(id);
