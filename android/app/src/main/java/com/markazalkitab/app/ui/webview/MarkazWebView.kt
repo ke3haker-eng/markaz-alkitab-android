@@ -67,6 +67,7 @@ fun MarkazWebView(
                     AndroidBridge(
                         context = context,
                         prefs = prefs,
+                        webView = this,
                         onRequestNotificationPermission = onRequestNotificationPermission,
                         onOpenNativeSettings = onOpenNativeSettings
                     ),
