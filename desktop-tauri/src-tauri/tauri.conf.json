@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Markaz Al-Kitab",
-  "version": "2.5.25",
+  "productName": "الرضوان",
+  "version": "2.5.27",
   "identifier": "com.markazalkitab.desktop",
   "build": {
     "frontendDist": "../web"
@@ -9,7 +9,7 @@
   "app": {
     "windows": [
       {
-        "title": "مركز الكتاب للتحفيظ",
+        "title": "الرضوان",
         "width": 1280,
         "height": 840,
         "minWidth": 900,

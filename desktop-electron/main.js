@@ -46,7 +46,7 @@ async function createWindow() {
     height: 840,
     minWidth: 900,
     minHeight: 640,
-    title: 'مركز الكتاب للتحفيظ',
+    title: 'الرضوان',
     icon: path.join(__dirname, 'build', 'icon.ico'),
     autoHideMenuBar: true,
     webPreferences: {
