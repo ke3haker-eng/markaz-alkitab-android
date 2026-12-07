@@ -1,0 +1,9 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Default capabilities for Markaz Al-Kitab desktop window",
+  "windows": ["main"],
+  "permissions": [
+    "core:default"
+  ]
+}

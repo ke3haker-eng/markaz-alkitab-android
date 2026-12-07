@@ -1,0 +1,47 @@
+{
+  "name": "markaz-alkitab-desktop",
+  "version": "2.5.25",
+  "description": "نظام مركز الكتاب للتحفيظ - نسخة الكمبيوتر الشاملة (Windows 7/8/10/11)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "22.3.27",
+    "electron-builder": "24.13.3"
+  },
+  "build": {
+    "appId": "com.markazalkitab.desktop",
+    "productName": "Markaz Al-Kitab",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "web/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "ia32"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "مركز الكتاب للتحفيظ",
+      "artifactName": "markaz-alkitab-win7-8-setup-v${version}.exe"
+    }
+  }
+}

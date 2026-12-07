@@ -1,0 +1,11 @@
+{
+  "name": "markaz-alkitab-tauri",
+  "version": "2.5.25",
+  "private": true,
+  "scripts": {
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.1.0"
+  }
+}
