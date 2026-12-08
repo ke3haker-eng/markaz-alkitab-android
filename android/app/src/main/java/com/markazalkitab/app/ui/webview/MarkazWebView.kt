@@ -29,6 +29,8 @@ fun MarkazWebView(
     prefs: AppPreferences,
     language: AppLanguage,
     themeMode: ThemeMode,
+    pendingPushNav: String? = null,
+    onPushNavConsumed: () -> Unit = {},
     onWebViewCreated: (WebView) -> Unit,
     onOpenFileChooser: (ValueCallback<Array<Uri>>, WebChromeClient.FileChooserParams) -> Boolean,
     onRequestMediaPermissions: (PermissionRequest) -> Unit,
@@ -125,6 +127,13 @@ fun MarkazWebView(
                             })();
                         """.trimIndent()
                         view.evaluateJavascript(js, null)
+                        if (!pendingPushNav.isNullOrBlank()) {
+                            val navJson = pendingPushNav
+                            view.postDelayed({
+                                view.evaluateJavascript("if(window._onPushOpen){window._onPushOpen(\$navJson);}", null)
+                            }, 350L)
+                            onPushNavConsumed()
+                        }
                     }
                 }
 

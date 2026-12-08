@@ -17,24 +17,26 @@ class MarkazFirebaseMessagingService : FirebaseMessagingService() {
         if (!prefs.notificationsEnabled) return
 
         val data = remoteMessage.data
-        val title = remoteMessage.notification?.title
-            ?: data["title"]
+        val title = data["title"]
+            ?: remoteMessage.notification?.title
             ?: "الرضوان"
-        val body = remoteMessage.notification?.body
-            ?: data["body"]
+        val body = data["body"]
+            ?: remoteMessage.notification?.body
             ?: ""
 
         if (body.isBlank() && title.isBlank()) return
-
-        val channel = data["channel"] ?: "messages"
-        val tag = data["tag"]
 
         NotificationHelper.showNotification(
             context = applicationContext,
             title = title,
             body = body,
-            channelKey = channel,
-            tag = tag
+            channelKey = data["channel"] ?: "messages",
+            tag = data["tag"],
+            navType = data["nav_type"],
+            threadKey = data["thread_key"],
+            threadTitle = data["thread_title"],
+            asgId = data["asg_id"],
+            senderName = data["sender_name"]
         )
     }
 }

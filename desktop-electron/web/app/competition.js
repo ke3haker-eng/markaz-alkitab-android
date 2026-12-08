@@ -2295,4 +2295,48 @@ document.addEventListener('click', function(ev){
   inp.blur();
 });
 
+
+window._onPushOpen = function(p, attempt){
+  if(!p || !p.nav_type) return;
+  const n = attempt || 0;
+  if(typeof _currentUser === 'undefined' || !_currentUser){
+    if(n < 15) setTimeout(() => window._onPushOpen(p, n + 1), 350);
+    return;
+  }
+  const isStu = _currentUser.role === 'student';
+  try {
+    if(p.nav_type === 'records'){
+      if(isStu && typeof spSwitchTab === 'function') spSwitchTab('records');
+      return;
+    }
+    if(p.nav_type === 'assignment'){
+      if(isStu){
+        if(typeof spSwitchTab === 'function') spSwitchTab('badges');
+        if(p.asg_id){
+          setTimeout(() => { if(typeof asgOpen === 'function') asgOpen(p.asg_id); }, 450);
+        }
+      } else if(typeof tGo === 'function'){
+        if(typeof openComp === 'function') openComp();
+        setTimeout(() => tGo('asg'), 350);
+      }
+      return;
+    }
+    if(p.nav_type === 'chat' && p.thread_key){
+      if(isStu){
+        if(typeof spSwitchTab === 'function') spSwitchTab('badges');
+        setTimeout(() => {
+          if(typeof sChat === 'function') sChat();
+          setTimeout(() => chOpen(p.thread_key, p.thread_title || 'المحادثة'), 350);
+        }, 250);
+      } else if(typeof tGo === 'function'){
+        if(typeof openComp === 'function') openComp();
+        setTimeout(() => {
+          tGo('chat');
+          setTimeout(() => chOpen(p.thread_key, p.thread_title || 'المحادثة'), 350);
+        }, 250);
+      }
+    }
+  } catch(_){}
+};
+
 })();

@@ -2,6 +2,8 @@
 // Triggered by Supabase Database Webhooks on:
 //   1. student_chat (INSERT)
 //   2. assignments (INSERT, UPDATE)
+//   3. assignment_submissions (INSERT)
+//   4. records (INSERT)
 //
 // Required Secret in Supabase Edge Functions:
 //   FIREBASE_SERVICE_ACCOUNT = <full JSON content of Firebase service account key>
@@ -86,17 +88,12 @@ async function getFirebaseAccessToken(sa: ServiceAccount): Promise<string> {
   return data.access_token;
 }
 
-async function sendFcmToToken(
+async function sendFcmDataToToken(
   projectId: string,
   accessToken: string,
   deviceToken: string,
-  title: string,
-  body: string,
-  channel: string,
-  tag: string,
+  dataPayload: Record<string, string>,
 ): Promise<"ok" | "unregistered" | "error"> {
-  const androidChannelId =
-    channel === "assignments" ? "markaz_assignments" : "markaz_messages";
   const res = await fetch(
     `https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`,
     {
@@ -108,15 +105,9 @@ async function sendFcmToToken(
       body: JSON.stringify({
         message: {
           token: deviceToken,
-          notification: { title, body },
-          data: { title, body, channel, tag },
+          data: dataPayload,
           android: {
             priority: "high",
-            notification: {
-              channel_id: androidChannelId,
-              tag,
-              sound: "default",
-            },
           },
         },
       }),
@@ -150,10 +141,17 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
-    let title = "";
-    let body = "";
-    let channel = "messages";
-    let tag = "general";
+    const dataPayload: Record<string, string> = {
+      title: "الرضوان",
+      body: "",
+      channel: "messages",
+      tag: "general",
+      nav_type: "",
+      thread_key: "",
+      thread_title: "",
+      asg_id: "",
+      sender_name: "",
+    };
     let targetTokens: string[] = [];
 
     if (payload.table === "student_chat" && payload.type === "INSERT") {
@@ -168,8 +166,7 @@ Deno.serve(async (req) => {
       const kind = String(r.kind ?? "text");
       const rawBody = String(r.body ?? "").trim();
 
-      title = senderName;
-      body =
+      let msgBody =
         rawBody ||
         (kind === "image"
           ? "📷 صورة جديدة"
@@ -178,21 +175,27 @@ Deno.serve(async (req) => {
           : kind === "audio"
           ? "🎤 رسالة صوتية"
           : "رسالة جديدة");
-      if (body.length > 140) body = body.slice(0, 137) + "...";
-      channel = "messages";
+      if (msgBody.length > 140) msgBody = msgBody.slice(0, 137) + "...";
+
+      dataPayload.title = senderName;
+      dataPayload.sender_name = senderName;
+      dataPayload.body = msgBody;
+      dataPayload.channel = "messages";
+      dataPayload.nav_type = "chat";
 
       if (r.group_id) {
         const groupId = String(r.group_id);
-        tag = `chat_g_${groupId}`;
         const { data: grp } = await supabase
           .from("chat_groups")
           .select("halaqa_id, name")
           .eq("id", groupId)
           .maybeSingle();
 
-        if (grp?.name) {
-          title = `${grp.name} — ${senderName}`;
-        }
+        const grpName = grp?.name ? String(grp.name) : "المجموعة";
+        dataPayload.title = grpName;
+        dataPayload.thread_key = `g:${groupId}`;
+        dataPayload.thread_title = grpName;
+        dataPayload.tag = `chat_g_${groupId}`;
 
         const { data: rows } = await supabase
           .from("app_fcm_tokens")
@@ -203,7 +206,7 @@ Deno.serve(async (req) => {
         const gHalaqa = grp?.halaqa_id ? String(grp.halaqa_id) : null;
         targetTokens = (rows ?? [])
           .filter((t) => {
-            if (!gHalaqa) return true; // group for whole center
+            if (!gHalaqa) return true;
             if (["supervisor", "masool", "employee"].includes(t.role)) return true;
             return String(t.halaqa_id ?? "") === gHalaqa;
           })
@@ -211,7 +214,9 @@ Deno.serve(async (req) => {
       } else if (r.student_id) {
         const studentId = String(r.student_id);
         const halaqaId = r.halaqa_id ? String(r.halaqa_id) : "";
-        tag = `chat_s_${studentId}`;
+        dataPayload.thread_key = `s:${studentId}`;
+        dataPayload.thread_title = senderName;
+        dataPayload.tag = `chat_s_${studentId}`;
 
         const { data: rows } = await supabase
           .from("app_fcm_tokens")
@@ -253,15 +258,18 @@ Deno.serve(async (req) => {
 
       const centerId = String(r.center_id ?? "");
       const halaqaId = String(r.halaqa_id ?? "");
+      const asgId = String(r.id ?? "");
       const asgTitle = String(r.title ?? "واجب جديد");
       const studentIds = Array.isArray(r.student_ids)
-        ? (r.student_ids as string[]).map(String)
+        ? (r.student_ids as string[]).map(String).filter(Boolean)
         : [];
 
-      title = `واجب جديد: ${asgTitle}`;
-      body = "تم نشر واجب جديد في حلقتك — اضغط للحل";
-      channel = "assignments";
-      tag = `asg_${String(r.id ?? "")}`;
+      dataPayload.title = `واجب جديد: ${asgTitle}`;
+      dataPayload.body = "تم نشر واجب جديد في حلقتك — اضغط للحل";
+      dataPayload.channel = "assignments";
+      dataPayload.tag = `asg_${asgId}`;
+      dataPayload.nav_type = "assignment";
+      dataPayload.asg_id = asgId;
 
       const { data: rows } = await supabase
         .from("app_fcm_tokens")
@@ -280,6 +288,94 @@ Deno.serve(async (req) => {
           return String(t.halaqa_id ?? "") === halaqaId;
         })
         .map((t) => t.token);
+    } else if (
+      payload.table === "assignment_submissions" &&
+      payload.type === "INSERT"
+    ) {
+      const r = payload.record;
+      const asgId = String(r.assignment_id ?? "");
+      const studentId = String(r.student_id ?? "");
+
+      const { data: asg } = await supabase
+        .from("assignments")
+        .select("center_id, halaqa_id, title, created_by")
+        .eq("id", asgId)
+        .maybeSingle();
+
+      if (!asg) {
+        return new Response(JSON.stringify({ ok: true, skipped: "no_asg" }));
+      }
+
+      const { data: stu } = await supabase
+        .from("students")
+        .select("name")
+        .eq("id", studentId)
+        .maybeSingle();
+
+      const stuName = stu?.name ? String(stu.name) : "أحد الطلاب";
+      const pendingManual = Boolean(r.pending_manual);
+      const score = r.score ?? 0;
+      const maxScore = r.max_score ?? 0;
+
+      dataPayload.title = `تسليم واجب: ${String(asg.title ?? "واجب")}`;
+      dataPayload.body = pendingManual
+        ? `سلّم الطالب ${stuName} الواجب (بانتظار التصحيح اليدوي)`
+        : `سلّم الطالب ${stuName} الواجب — الدرجة: ${score}/${maxScore}`;
+      dataPayload.channel = "assignments";
+      dataPayload.tag = `sub_${asgId}`;
+      dataPayload.nav_type = "assignment";
+      dataPayload.asg_id = asgId;
+
+      const centerId = String(asg.center_id ?? "");
+      const halaqaId = String(asg.halaqa_id ?? "");
+      const createdBy = String(asg.created_by ?? "");
+
+      const { data: rows } = await supabase
+        .from("app_fcm_tokens")
+        .select("token, user_id, role, halaqa_id")
+        .eq("center_id", centerId)
+        .neq("role", "student");
+
+      targetTokens = (rows ?? [])
+        .filter(
+          (t) =>
+            (createdBy && String(t.user_id ?? "") === createdBy) ||
+            (t.role === "teacher" && String(t.halaqa_id ?? "") === halaqaId),
+        )
+        .map((t) => t.token);
+    } else if (payload.table === "records" && payload.type === "INSERT") {
+      const r = payload.record;
+      const studentId = String(r.student_id ?? "");
+      const att = String(r.att ?? "").trim();
+      const recType = String(r.type ?? "").trim();
+      const suraList = Array.isArray(r.sura)
+        ? (r.sura as string[]).filter(Boolean).join("، ")
+        : String(r.sura ?? "").trim();
+      const notes = String(r.notes ?? "").trim();
+      const dateStr = String(r.date ?? "").trim();
+
+      const parts = [
+        att ? `الحضور: ${att}` : "",
+        recType,
+        suraList,
+      ].filter(Boolean);
+      let recBody = parts.join(" · ") || "تم تسجيل متابعة جديدة اليوم";
+      if (notes) recBody += ` — ملاحظة: ${notes}`;
+      if (recBody.length > 150) recBody = recBody.slice(0, 147) + "...";
+
+      dataPayload.title = `تحديث السجل اليومي${dateStr ? " (" + dateStr + ")" : ""}`;
+      dataPayload.body = recBody;
+      dataPayload.channel = "daily_records";
+      dataPayload.tag = `rec_${studentId}`;
+      dataPayload.nav_type = "records";
+
+      const { data: rows } = await supabase
+        .from("app_fcm_tokens")
+        .select("token, user_id, student_id")
+        .eq("role", "student")
+        .or(`student_id.eq.${studentId},user_id.eq.${studentId}`);
+
+      targetTokens = (rows ?? []).map((t) => t.token);
     }
 
     targetTokens = Array.from(new Set(targetTokens.filter(Boolean)));
@@ -293,14 +389,11 @@ Deno.serve(async (req) => {
 
     await Promise.all(
       targetTokens.map(async (tok) => {
-        const result = await sendFcmToToken(
+        const result = await sendFcmDataToToken(
           sa.project_id,
           accessToken,
           tok,
-          title,
-          body,
-          channel,
-          tag,
+          dataPayload,
         );
         if (result === "ok") sent++;
         else if (result === "unregistered") deadTokens.push(tok);

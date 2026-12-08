@@ -36,7 +36,9 @@ import com.markazalkitab.app.data.AppLanguage
 import com.markazalkitab.app.data.AppPreferences
 import com.markazalkitab.app.data.ThemeMode
 import com.markazalkitab.app.notifications.FcmTokenManager
+import com.markazalkitab.app.notifications.NotificationHelper
 import com.markazalkitab.app.notifications.NotificationMonitorService
+import org.json.JSONObject
 import com.markazalkitab.app.notifications.NotificationSyncWorker
 import com.markazalkitab.app.ui.onboarding.OnboardingScreen
 import com.markazalkitab.app.ui.settings.SettingsSheet
@@ -48,6 +50,7 @@ class MainActivity : AppCompatActivity() {
 
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
     private var pendingWebPermissionRequest: PermissionRequest? = null
+    private var pendingPushNavState by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,6 +58,7 @@ class MainActivity : AppCompatActivity() {
 
         val prefs = AppPreferences(this)
         applyLocale(prefs.language)
+        pendingPushNavState = extractPushNavJson(intent)
 
         setContent {
             var showOnboarding by remember { mutableStateOf(!prefs.onboardingCompleted) }
@@ -156,6 +160,8 @@ class MainActivity : AppCompatActivity() {
                                 prefs = prefs,
                                 language = language,
                                 themeMode = themeMode,
+                                pendingPushNav = pendingPushNavState,
+                                onPushNavConsumed = { pendingPushNavState = null },
                                 onWebViewCreated = { webViewRef = it },
                                 onOpenFileChooser = { callback, params ->
                                     fileChooserCallback?.onReceiveValue(null)
@@ -252,9 +258,17 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        extractPushNavJson(intent)?.let { pendingPushNavState = it }
+    }
+
     override fun onResume() {
         super.onResume()
         val prefs = AppPreferences(this)
+        prefs.badgeCount = 0
+        NotificationHelper.clearAllHistory(this)
         if (prefs.notificationsEnabled && prefs.authToken.isNotBlank()) {
             if (FcmTokenManager.isFcmActive(this)) {
                 NotificationMonitorService.stop(this)
@@ -263,6 +277,17 @@ class MainActivity : AppCompatActivity() {
                 NotificationMonitorService.start(this)
             }
         }
+    }
+
+    private fun extractPushNavJson(intent: Intent?): String? {
+        val navType = intent?.getStringExtra(NotificationHelper.EXTRA_NAV_TYPE) ?: return null
+        if (navType.isBlank()) return null
+        return JSONObject()
+            .put("nav_type", navType)
+            .put("thread_key", intent.getStringExtra(NotificationHelper.EXTRA_THREAD_KEY) ?: "")
+            .put("thread_title", intent.getStringExtra(NotificationHelper.EXTRA_THREAD_TITLE) ?: "")
+            .put("asg_id", intent.getStringExtra(NotificationHelper.EXTRA_ASG_ID) ?: "")
+            .toString()
     }
 
     private fun applyLocale(language: AppLanguage) {
