@@ -7264,11 +7264,16 @@ function _applyCenterIcon(){
 ════════════════════════════════════════════════ */
 let currentTab='students';
 function goTab(tab){
-  if(window.CompUI){
-    if(document.getElementById('cuOverlay') && CompUI.close) CompUI.close();
-    CompUI.syncNav();
+  const _hadComp = Boolean(document.getElementById('cuOverlay'));
+  if(_hadComp){
+    if(window.CompUI && typeof CompUI.close === 'function') CompUI.close();
+    const _ov = document.getElementById('cuOverlay');
+    if(_ov) _ov.remove();
+    const _mn = document.getElementById('mainNav');
+    if(_mn) _mn.classList.remove('cu-nav-elevated');
   }
-  if(tab===currentTab&&tab!=='students'&&!document.getElementById('cuOverlay')) return;
+  if(window.CompUI && CompUI.syncNav) CompUI.syncNav();
+  if(tab===currentTab&&tab!=='students'&&!_hadComp) return;
   currentTab=tab;
 
   ['students','attendance','reports','inbox'].forEach(t=>pg(t).classList.add('hidden'));
@@ -14325,7 +14330,7 @@ window.addEventListener('appinstalled', () => {
   toast('✅ نظام الرضوان — تم التثبيت بنجاح 🎉');
 });
 </script>
-<script src="competition.js?v=2.5.33"></script>
+<script src="competition.js?v=2.5.34"></script>
 <script>
 function _togglePwEye(id, btn){
   var inp = document.getElementById(id);

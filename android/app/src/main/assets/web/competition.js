@@ -165,8 +165,15 @@ const CSS = `
 .cu-media img,.cu-media video{display:block;margin-bottom:4px}.cu-media audio{max-width:210px;height:38px}
 .cu-reddot{position:absolute;top:1px;left:4px;min-width:17px;height:17px;border-radius:99px;background:#ef4444;color:#fff;font-size:9.5px;font-weight:900;font-style:normal;display:flex;align-items:center;justify-content:center;padding:0 4px;box-shadow:0 0 0 2px rgba(255,255,255,.9);z-index:5;line-height:1}
 /* ===== واجهة المعلم (ملء الشاشة) ===== */
-.cu-overlay{position:fixed;inset:0;z-index:9000;background:var(--bg);display:flex;flex-direction:column}
-.cu-overlay.cu-with-bnav{bottom:68px}
+.cu-overlay{position:fixed;inset:0;z-index:9000;background:var(--bg);display:flex;flex-direction:column;animation:cuSlideIn .2s cubic-bezier(.22,1,.36,1)}
+@keyframes cuSlideIn{from{opacity:.85;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.cu-overlay.cu-with-bnav{bottom:calc(var(--nav, 68px) + var(--safe-b, 0px))}
+.cu-overlay.cu-with-bnav .cu-bar2{bottom:calc(var(--nav, 68px) + var(--safe-b, 0px));z-index:9060;box-shadow:0 -8px 22px rgba(15,23,42,.08);border-radius:16px 16px 0 0;padding:10px 12px 12px}
+.cu-overlay.cu-with-bnav .cu-main{padding-bottom:136px !important}
+#mainNav.cu-nav-elevated{z-index:9100 !important;background:#ffffff !important;box-shadow:0 -6px 24px rgba(15,23,42,.10) !important}
+.cu-tabs{scrollbar-width:none}.cu-tabs::-webkit-scrollbar{display:none}
+.cu-tabs button{transition:background .18s ease,color .18s ease,transform .12s ease}
+.cu-tabs button:active{transform:scale(.96)}
 #mainNav.cu-nav-elevated{z-index:9100 !important}
 .cu-top{display:flex;align-items:center;gap:8px;padding:12px 12px 8px;background:#064e3b;color:#fff}
 .cu-top .tt{flex:1;font-size:15px;font-weight:900}.cu-top button{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:10px;padding:7px 11px;font:inherit;font-weight:800;font-size:13px;cursor:pointer}
@@ -575,11 +582,13 @@ function syncBadge(){
   s.textContent = !online() ? (n ? 'بلا اتصال · ' + AD(n) + ' لم تُزامن' : 'بلا اتصال') : n ? '' + AD(n) + ' لم تُزامن — اضغط للمزامنة' : 'متزامن';
 }
 
+CU.close = () => tClose();
+CU.isOpen = () => Boolean(T.el && T.el.isConnected);
 CU.open = async function(tab){
   if(tab === 'chat'){ tClose(); if(typeof goTab === 'function') goTab('inbox'); return; }
   injectCss();
   if(!canComp()){ toast2('🚫 ليست لديك صلاحية لإدارة المسابقات'); return; }
-  if(T.el) T.el.remove();
+  if(T.el){ T.el.remove(); T.el = null; }
   T.outbox = obLoad();
   const el = document.createElement('div'); el.className = 'cu-overlay cu-root'; el.id = 'cuOverlay';
   el.innerHTML = `<div class="cu-top"><button data-act="close"><svg class="ic"><use href="#i-x"/></svg></button><div class="tt"><svg class="ic"><use href="#i-trophy"/></svg> دوري فرسان القرآن</div><span class="cu-sync" id="cuSync" data-act="flush" style="cursor:pointer"></span><button data-act="reload"><svg class="ic"><use href="#i-refresh-cw"/></svg></button></div>
