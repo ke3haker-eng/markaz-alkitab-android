@@ -166,6 +166,8 @@ const CSS = `
 .cu-reddot{position:absolute;top:1px;left:4px;min-width:17px;height:17px;border-radius:99px;background:#ef4444;color:#fff;font-size:9.5px;font-weight:900;font-style:normal;display:flex;align-items:center;justify-content:center;padding:0 4px;box-shadow:0 0 0 2px rgba(255,255,255,.9);z-index:5;line-height:1}
 /* ===== واجهة المعلم (ملء الشاشة) ===== */
 .cu-overlay{position:fixed;inset:0;z-index:9000;background:var(--bg);display:flex;flex-direction:column}
+.cu-overlay.cu-with-bnav{bottom:68px}
+#mainNav.cu-nav-elevated{z-index:9100 !important}
 .cu-top{display:flex;align-items:center;gap:8px;padding:12px 12px 8px;background:#064e3b;color:#fff}
 .cu-top .tt{flex:1;font-size:15px;font-weight:900}.cu-top button{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:10px;padding:7px 11px;font:inherit;font-weight:800;font-size:13px;cursor:pointer}
 .cu-sync{font-size:10px;font-weight:800;background:rgba(255,255,255,.2);padding:4px 9px;border-radius:99px}
@@ -583,6 +585,18 @@ CU.open = async function(tab){
   el.innerHTML = `<div class="cu-top"><button data-act="close"><svg class="ic"><use href="#i-x"/></svg></button><div class="tt"><svg class="ic"><use href="#i-trophy"/></svg> دوري فرسان القرآن</div><span class="cu-sync" id="cuSync" data-act="flush" style="cursor:pointer"></span><button data-act="reload"><svg class="ic"><use href="#i-refresh-cw"/></svg></button></div>
     <div class="cu-tabs" id="cuTabs">${TABS.map(t => `<button data-act="tab" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>
     <div class="cu-cbar" id="cuCbar" style="display:none"></div><div class="cu-main" id="cuMain"></div>`;
+  const appEl = document.getElementById('app');
+  const mainNav = document.getElementById('mainNav');
+  if(appEl && !appEl.classList.contains('hidden') && mainNav){
+    el.classList.add('cu-with-bnav');
+    mainNav.classList.add('cu-nav-elevated');
+    document.querySelectorAll('.ntab').forEach(n => n.classList.remove('on'));
+    const compTab = document.getElementById('nt-comp');
+    if(compTab){
+      compTab.classList.add('on');
+      if(typeof moveTrack === 'function') moveTrack(compTab);
+    }
+  }
   document.body.appendChild(el); T.el = el;
   bindClicks(el, TH);
   el.addEventListener('input', tInput); el.addEventListener('change', tInput);
@@ -593,7 +607,20 @@ CU.open = async function(tab){
   tGo(tab || 'comps');
   flushOutbox(); notifyTick(true);
 };
-function tClose(){ if(T.el){ T.el.remove(); T.el = null; } clearInterval(T.timer); clearInterval(T.chatTimer); chReset(); }
+function tClose(){
+  if(T.el){ T.el.remove(); T.el = null; }
+  const mainNav = document.getElementById('mainNav');
+  if(mainNav) mainNav.classList.remove('cu-nav-elevated');
+  if(typeof currentTab !== 'undefined' && currentTab){
+    document.querySelectorAll('.ntab').forEach(n => n.classList.remove('on'));
+    const cur = document.getElementById('nt-' + currentTab);
+    if(cur){
+      cur.classList.add('on');
+      if(typeof moveTrack === 'function') moveTrack(cur);
+    }
+  }
+  clearInterval(T.timer); clearInterval(T.chatTimer); chReset();
+}
 async function tDefaults(){
   if(!T.defaults){ const r = await api('comp_defaults'); T.defaults = r; T.today = r.today; }
   return T.defaults;
@@ -912,8 +939,20 @@ async function fSave(m, publish){
     T.cid = r.id; T.comp = null; m.remove(); await tLoadComps(); tGo('comps');
   } catch(err){
     m.querySelectorAll('[data-act="f_save"],[data-act="f_pub"]').forEach(b => b.disabled = false);
-    let msg = err.message; if(err.r && err.r.error === 'student_not_found') msg += ' (' + (err.r.ids || []).join('، ') + ')';
-    er.textContent = msg; er.style.display = 'block'; er.scrollIntoView({block: 'center'});
+    if(err.r && err.r.error === 'student_not_found' && Array.isArray(err.r.ids) && err.r.ids.length){
+      const missingIds = err.r.ids.map(String);
+      er.innerHTML = E(err.message) + ' (' + E(missingIds.join('، ')) + ') ' +
+        '<button type="button" id="fCleanMissingBtn" style="margin-top:8px;display:block;width:100%;padding:9px 12px;border-radius:10px;border:none;background:#b91c1c;color:#fff;font-weight:800;cursor:pointer">إزالة الطلاب المحذوفين وإعادة الحفظ تلقائياً</button>';
+      er.style.display = 'block'; er.scrollIntoView({block: 'center'});
+      const cb = document.getElementById('fCleanMissingBtn');
+      if(cb) cb.onclick = () => {
+        missingIds.forEach(mid => F.parts.delete(mid));
+        er.style.display = 'none';
+        fSave(m, publish);
+      };
+    } else {
+      er.textContent = err.message; er.style.display = 'block'; er.scrollIntoView({block: 'center'});
+    }
   }
 }
 

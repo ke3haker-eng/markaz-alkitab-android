@@ -3465,7 +3465,64 @@ async function _handleRemoteHalaqaDeleted(hid){
 }
 
 /* تحميل حلقة من Supabase */
+let _halaqaLoadSeq = 0;
+let _halaqaStatsCache = {};
+let _halaqaStatsFetching = false;
+
+async function _prefetchCenterHalaqaStats(force){
+  if(_halaqaStatsFetching && !force) return;
+  if(!centerCfg || !centerCfg.supabase_center_id || !navigator.onLine || typeof _supa === 'undefined' || !_supa) return;
+  const hqs = (typeof _visibleHalaqat === 'function') ? _visibleHalaqat() : (halaqatList || []);
+  if(!hqs.length) return;
+  _halaqaStatsFetching = true;
+  try {
+    const hids = hqs.map(h => h.id);
+    const { data: stuRows, error: stuErr } = await _supa
+      .from('students')
+      .select('id, halaqa_id')
+      .in('halaqa_id', hids);
+    if(stuErr) return;
+    const stuCount = {};
+    const stuToHq = {};
+    (stuRows || []).forEach(s => {
+      if(!s || !s.halaqa_id) return;
+      stuCount[s.halaqa_id] = (stuCount[s.halaqa_id] || 0) + 1;
+      stuToHq[s.id] = s.halaqa_id;
+    });
+    const recCount = {};
+    const allStuIds = Object.keys(stuToHq);
+    for(let i = 0; i < allStuIds.length; i += 200){
+      const chunk = allStuIds.slice(i, i + 200);
+      const { data: rRows } = await _supa
+        .from('records')
+        .select('student_id')
+        .in('student_id', chunk);
+      (rRows || []).forEach(r => {
+        const hid = stuToHq[r.student_id];
+        if(hid) recCount[hid] = (recCount[hid] || 0) + 1;
+      });
+    }
+    const nextCache = {};
+    hids.forEach(hid => {
+      nextCache[hid] = { students: stuCount[hid] || 0, records: recCount[hid] || 0 };
+    });
+    _halaqaStatsCache = nextCache;
+    // Update visible cards cleanly without re-triggering fetch
+    hids.forEach(hid => {
+      const sc = document.getElementById('hq-stat-s-' + hid);
+      const rc = document.getElementById('hq-stat-r-' + hid);
+      if(sc) sc.textContent = _halaqaStatsCache[hid].students;
+      if(rc) rc.textContent = _halaqaStatsCache[hid].records;
+    });
+  } catch(e){
+    console.warn('_prefetchCenterHalaqaStats error:', e && e.message);
+  } finally {
+    _halaqaStatsFetching = false;
+  }
+}
+
 async function _loadHalaqaFromSupabase(hid){
+  const _reqSeq = ++_halaqaLoadSeq;
   try {
     const {data:hqRows, error:hqErr} = await _supa.from('halaqat').select('*').eq('id',hid).limit(1);
     _throwIfSupaError(hqErr, 'تحميل الحلقة halaqat.id=' + hid);
@@ -3554,7 +3611,7 @@ async function _loadHalaqaFromSupabase(hid){
 
     /* ── استبعاد الطلاب المحذوفين محلياً من نتائج Supabase ── */
     const _dqStudents = _getDeleteQueue();
-    const _deletedStuIds = new Set(_dqStudents.filter(x=>x.type==='student').map(x=>x.id));
+    const _deletedStuIds = new Set(_dqStudents.filter(x=>x.type==='student' && (!x.halaqa_id || x.halaqa_id===hid)).map(x=>x.id));
     const studentsFiltered = students.filter(s=>!_deletedStuIds.has(s.id));
     const supaHasDataFiltered = studentsFiltered.length > 0;
     const hasPendingLocalUpload = _getPendingQueue().includes(hid);
@@ -3636,8 +3693,18 @@ async function _loadHalaqaFromSupabase(hid){
       ...(hqData.config||{})
     };
 
-    db = _normalizeDbRecords({ config, students: finalStudents });
-    localStorage.setItem(getHalaqaKey(hid), JSON.stringify(db));
+    const _freshDb = _normalizeDbRecords({ config, students: finalStudents });
+    // دائماً احفظ تحت مفتاح الحلقة الصحيحة لهذا الطلب فقط
+    localStorage.setItem(getHalaqaKey(hid), JSON.stringify(_freshDb));
+    _halaqaStatsCache[hid] = {
+      students: _freshDb.students.length,
+      records: _freshDb.students.reduce((a, s) => a + (s.records ? s.records.length : 0), 0)
+    };
+    // لا تُعدّل المتغير العالمي db إلا إذا كانت الحلقة المعادة هي المفتوحة حالياً وبأحدث رقم طلب
+    if(hid !== activeHalaqaId || _reqSeq !== _halaqaLoadSeq){
+      return false;
+    }
+    db = _freshDb;
     return true;
   } catch(e){
     console.warn('_loadHalaqaFromSupabase error:', _syncErrMessage(e));
@@ -6155,9 +6222,11 @@ function renderHalaqatHome(){
   let html = '';
   _visibleHalaqat().forEach(hq => {
     const hdata = localStorage.getItem(getHalaqaKey(hq.id));
-    const hdb = hdata ? JSON.parse(hdata) : {students:[]};
-    const cnt = hdb.students ? hdb.students.length : 0;
-    const totalRec = hdb.students ? hdb.students.reduce((a,s)=>a+s.records.length,0) : 0;
+    const hdb = hdata ? JSON.parse(hdata) : null;
+    const cachedSt = _halaqaStatsCache[hq.id];
+    const hasLocal = hdb && Array.isArray(hdb.students) && hdb.students.length > 0;
+    const cnt = hasLocal ? hdb.students.length : (cachedSt ? cachedSt.students : (centerCfg.supabase_center_id && navigator.onLine ? '…' : 0));
+    const totalRec = hasLocal ? hdb.students.reduce((a,s)=>a+(s.records?s.records.length:0),0) : (cachedSt ? cachedSt.records : (centerCfg.supabase_center_id && navigator.onLine ? '…' : 0));
 
     /* بناء أيقونة البطاقة — صورة مخصصة للحلقة أو صورة المركز أو إيموجي */
     let cardIconHtml;
@@ -6184,11 +6253,11 @@ function renderHalaqatHome(){
       </div>
       <div class="hq-card-stats">
         <div class="hq-stat">
-          <div class="hq-stat-n">${cnt}</div>
+          <div class="hq-stat-n" id="hq-stat-s-${hq.id}">${cnt}</div>
           <div class="hq-stat-l">طالب</div>
         </div>
         <div class="hq-stat">
-          <div class="hq-stat-n">${totalRec}</div>
+          <div class="hq-stat-n" id="hq-stat-r-${hq.id}">${totalRec}</div>
           <div class="hq-stat-l">سجل</div>
         </div>
       </div>
@@ -6201,6 +6270,7 @@ function renderHalaqatHome(){
     </div>`;
   }
   grid.innerHTML = html;
+  if(typeof _prefetchCenterHalaqaStats === 'function') _prefetchCenterHalaqaStats(false);
 }
 
 async function openHalaqa(hid){
@@ -6254,7 +6324,7 @@ async function openHalaqa(hid){
       }
       /* تحميل من Supabase — Supabase مصدر الحقيقة فقط بعد تصفية الطابور */
       const ok = await _loadHalaqaFromSupabase(hid);
-      if(ok){
+      if(ok && hid === activeHalaqaId){
         loadHalaqa(hid);
         renderDash();
         _updateSyncIndicator();
@@ -7194,8 +7264,11 @@ function _applyCenterIcon(){
 ════════════════════════════════════════════════ */
 let currentTab='students';
 function goTab(tab){
-  if(window.CompUI) CompUI.syncNav();
-  if(tab===currentTab&&tab!=='students') return;
+  if(window.CompUI){
+    if(document.getElementById('cuOverlay') && CompUI.close) CompUI.close();
+    CompUI.syncNav();
+  }
+  if(tab===currentTab&&tab!=='students'&&!document.getElementById('cuOverlay')) return;
   currentTab=tab;
 
   ['students','attendance','reports','inbox'].forEach(t=>pg(t).classList.add('hidden'));
@@ -11048,7 +11121,7 @@ function exportSelectedStudentsTxt(){
   if(!ids.length){ toast('⚠️ يرجى تحديد طالب واحد على الأقل من القائمة'); return; }
   const selected = db.students.filter(s => ids.includes(s.id));
   if(!selected.length){ toast('⚠️ لم يتم العثور على بيانات الطلاب المحددين'); return; }
-  const pkg = { type:'partial_sync', version:'1.0', data: selected };
+  const pkg = { type:'partial_sync', version:'1.1', sourceHalaqaId: activeHalaqaId || '', data: selected.map(s => ({ ...s, halaqa_id: activeHalaqaId || s.halaqa_id || '' })) };
   const code = btoa(unescape(encodeURIComponent(JSON.stringify(pkg))));
   const blob = new Blob([code], {type:'text/plain;charset=utf-8'});
   const name = `طلاب_محددون_${new Date().toLocaleDateString('ar-EG').replace(/\//g,'-')}.txt`;
@@ -11160,17 +11233,38 @@ function importHalaqaTxt(input){
       /* دمج مباشر بدون أسئلة */
       let added = 0, updated = 0;
       _normalizeDbRecords(importedDb);
+      const _genId = (prefix) => prefix + Date.now() + Math.random().toString(36).slice(2, 8);
       importedDb.students.forEach(ns => {
+        // إذا كان الطالب قادماً من حلقة أخرى، أنشئ له معرّفاً مستقلاً ومعرّفات مستقلة لسجلاته
+        const fromOtherHalaqa = ns.halaqa_id && activeHalaqaId && ns.halaqa_id !== activeHalaqaId;
+        const copyRecs = (recs, newSid) => (recs || []).map(nr => ({
+          ...nr,
+          id: _genId('r'),
+          student_id: newSid,
+          halaqa_id: activeHalaqaId
+        }));
+        if(fromOtherHalaqa){
+          const newSid = _genId('s');
+          db.students.push({
+            ...ns,
+            id: newSid,
+            halaqa_id: activeHalaqaId,
+            user_id: null,
+            records: copyRecs(ns.records, newSid)
+          });
+          added++;
+          return;
+        }
         const i = db.students.findIndex(s => s.id === ns.id);
         if(i > -1){
-          ns.records.forEach(nr => {
+          (ns.records || []).forEach(nr => {
             if(!db.students[i].records.some(r => r.id === nr.id)){
               db.students[i].records.push(nr);
               updated++;
             }
           });
         } else {
-          db.students.push(ns);
+          db.students.push({ ...ns, halaqa_id: activeHalaqaId });
           added++;
         }
       });
@@ -14231,7 +14325,7 @@ window.addEventListener('appinstalled', () => {
   toast('✅ نظام الرضوان — تم التثبيت بنجاح 🎉');
 });
 </script>
-<script src="competition.js?v=2.5.32"></script>
+<script src="competition.js?v=2.5.33"></script>
 <script>
 function _togglePwEye(id, btn){
   var inp = document.getElementById(id);
