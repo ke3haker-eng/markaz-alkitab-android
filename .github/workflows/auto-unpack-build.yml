@@ -87,20 +87,20 @@ jobs:
         id: ver
         run: |
           VERSION=$(grep -E 'versionName\s*=' app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')
-          if [ -z "$VERSION" ]; then VERSION="2.5.25"; fi
+          if [ -z "$VERSION" ]; then VERSION="2.5.33"; fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           cp app/build/outputs/apk/debug/app-debug.apk "app/build/outputs/apk/debug/markaz-alkitab-v${VERSION}.apk"
           cp app/build/outputs/bundle/release/app-release.aab "app/build/outputs/bundle/release/markaz-alkitab-v${VERSION}.aab"
-      - uses: actions/upload-artifact@v4
+      - name: Publish Android APK & AAB to GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: markaz-alkitab-apk-v${{ steps.ver.outputs.version }}
-          path: android/app/build/outputs/apk/debug/markaz-alkitab-v*.apk
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          name: markaz-alkitab-aab-v${{ steps.ver.outputs.version }}
-          path: android/app/build/outputs/bundle/release/markaz-alkitab-v*.aab
-          if-no-files-found: error
+          tag_name: v${{ steps.ver.outputs.version }}
+          name: الرضوان v${{ steps.ver.outputs.version }}
+          body: "إصدار تلقائي لتطبيق الرضوان (Android APK + Google Play AAB + Windows)"
+          make_latest: true
+          files: |
+            android/app/build/outputs/apk/debug/markaz-alkitab-v${{ steps.ver.outputs.version }}.apk
+            android/app/build/outputs/bundle/release/markaz-alkitab-v${{ steps.ver.outputs.version }}.aab
 
   windows-electron-build:
     needs: unpack-and-sync
@@ -125,11 +125,13 @@ jobs:
         run: |
           VERSION=$(node -p "require('./package.json').version")
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
+      - name: Publish Windows 7/8/10/11 Installer to GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: markaz-alkitab-win7-8-setup-v${{ steps.ver.outputs.version }}
-          path: desktop-electron/dist/markaz-alkitab-win7-8-setup-*.exe
-          if-no-files-found: error
+          tag_name: v${{ steps.ver.outputs.version }}
+          name: الرضوان v${{ steps.ver.outputs.version }}
+          make_latest: true
+          files: desktop-electron/dist/markaz-alkitab-win7-8-setup-*.exe
 
   windows-tauri-build:
     needs: unpack-and-sync
@@ -160,8 +162,10 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           SRC_EXE=$(ls src-tauri/target/release/bundle/nsis/*-setup.exe | head -n 1)
           cp "$SRC_EXE" "src-tauri/target/release/bundle/nsis/markaz-alkitab-win10-11-setup-v${VERSION}.exe"
-      - uses: actions/upload-artifact@v4
+      - name: Publish Windows 10/11 Installer to GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: markaz-alkitab-win10-11-setup-v${{ steps.ver.outputs.version }}
-          path: desktop-tauri/src-tauri/target/release/bundle/nsis/markaz-alkitab-win10-11-setup-*.exe
-          if-no-files-found: error
+          tag_name: v${{ steps.ver.outputs.version }}
+          name: الرضوان v${{ steps.ver.outputs.version }}
+          make_latest: true
+          files: desktop-tauri/src-tauri/target/release/bundle/nsis/markaz-alkitab-win10-11-setup-*.exe
