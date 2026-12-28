@@ -12,8 +12,8 @@ android {
         applicationId = "com.markazalkitab.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 35
-        versionName = "2.5.34"
+        versionCode = 36
+        versionName = "2.6.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

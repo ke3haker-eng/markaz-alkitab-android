@@ -720,6 +720,14 @@ input[type=date]{min-width:0;max-width:100%}
 }
 
 </style>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" media="print" onload="this.media='all'">
+  <style>
+    /* v2.6.0: خلفية زخرفية إسلامية خفيفة جداً تشمل كامل التطبيق دون التأثير على البيانات أو النقر */
+    body::before{content:"";position:fixed;inset:0;background:url("assets/islamic-bg.jpg") repeat;background-size:320px 320px;opacity:.42;pointer-events:none;z-index:-1}
+    .att-subnav{display:flex;gap:4px;background:#e2e8f0;padding:4px;border-radius:14px;margin-bottom:12px}
+    .att-subnav button{flex:1;border:0;background:transparent;color:#475569;font:inherit;font-size:13px;font-weight:800;padding:9px 10px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:all .18s ease}
+    .att-subnav button.on{background:#0f172a;color:#fff;box-shadow:0 2px 8px rgba(15,23,42,.18)}
+  </style>
 </head>
 <body>
 <svg id="svgSprite" xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
@@ -1469,17 +1477,24 @@ input[type=date]{min-width:0;max-width:100%}
 
     <!-- ATTENDANCE TAB -->
     <div id="pg-attendance" class="page hidden">
-      <div class="lock-notice"><svg class="ic"><use href="#i-lock"/></svg> لديك صلاحية الاطّلاع على السجلات فقط — لا يمكن إضافة أو تعديل أو حذف سجل.</div>
-      <div class="sec-hd">
-        <h3 class="sec-title"><span class="sec-dot"></span> سجل الحضور اليومي</h3>
-        <div class="row-wrap">
-          <button id="dateSortBtn" onclick="toggleDateSort()" class="btn btn-gh btn-sm"><svg class="ic"><use href="#i-arrow-down"/></svg> الأحدث أولاً</button>
-          <button onclick="showAttendanceStats()" class="btn btn-gh btn-sm"><svg class="ic"><use href="#i-chart-column"/></svg> إحصائيات</button>
-          <button onclick="openFinishPastDayModal()" class="btn btn-gh btn-sm"><svg class="ic"><use href="#i-calendar"/></svg> إنهاء يوم سابق</button>
-          <button id="finishBtn" onclick="finishDay()" class="btn btn-red btn-sm">إنهاء اليوم <svg class="ic"><use href="#i-hourglass"/></svg></button>
-        </div>
+      <div class="att-subnav" id="attSubnav">
+        <button type="button" class="on" id="attSubAtt" onclick="switchAttSub('att')"><svg class="ic"><use href="#i-calendar"/></svg> الحضور اليومي</button>
+        <button type="button" id="attSubAsg" onclick="switchAttSub('asg')"><svg class="ic"><use href="#i-clipboard-list"/></svg> الواجبات</button>
       </div>
-      <div id="attContainer"></div>
+      <div id="attPaneMain">
+        <div class="lock-notice"><svg class="ic"><use href="#i-lock"/></svg> لديك صلاحية الاطّلاع على السجلات فقط — لا يمكن إضافة أو تعديل أو حذف سجل.</div>
+        <div class="sec-hd">
+          <h3 class="sec-title"><span class="sec-dot"></span> سجل الحضور اليومي</h3>
+          <div class="row-wrap">
+            <button id="dateSortBtn" onclick="toggleDateSort()" class="btn btn-gh btn-sm"><svg class="ic"><use href="#i-arrow-down"/></svg> الأحدث أولاً</button>
+            <button onclick="showAttendanceStats()" class="btn btn-gh btn-sm"><svg class="ic"><use href="#i-chart-column"/></svg> إحصائيات</button>
+            <button onclick="openFinishPastDayModal()" class="btn btn-gh btn-sm"><svg class="ic"><use href="#i-calendar"/></svg> إنهاء يوم سابق</button>
+            <button id="finishBtn" onclick="finishDay()" class="btn btn-red btn-sm">إنهاء اليوم <svg class="ic"><use href="#i-hourglass"/></svg></button>
+          </div>
+        </div>
+        <div id="attContainer"></div>
+      </div>
+      <div id="attPaneAsg" class="hidden"></div>
     </div>
 
     <!-- REPORTS TAB -->
@@ -2492,7 +2507,7 @@ const _supa = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSe
    كل العمليات الحساسة على الحسابات تمر عبر دوال Supabase (RPC)
    فلا تُقرأ كلمات المرور ولا الـ hash في المتصفح إطلاقاً.
 ════════════════════════════════════════════════ */
-const APP_VERSION = '2.5.0';
+const APP_VERSION = '2.6.0';
 const APP_BUILD   = '2026-11-26';
 
 let _authToken = null;          /* رمز الجلسة (يصدره السيرفر عند الدخول) */
@@ -4225,7 +4240,7 @@ window._onMasoolStorageResult = function(jsonStr){
 async function loadMasoolStorage(){
   const box = document.getElementById('masoolStorageBody');
   if(!box) return;
-  box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)"><svg class="ic"><use href="#i-hourglass"/></svg> جارٍ فحص المساحة (2.5.23)...</div>';
+  box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)"><svg class="ic"><use href="#i-hourglass"/></svg> جارٍ فحص المساحة (2.6.0)...</div>';
   if(window._masoolStorageTimer) clearTimeout(window._masoolStorageTimer);
   window._masoolStorageTimer = setTimeout(() => {
     const b = document.getElementById('masoolStorageBody');
@@ -14330,7 +14345,7 @@ window.addEventListener('appinstalled', () => {
   toast('✅ نظام الرضوان — تم التثبيت بنجاح 🎉');
 });
 </script>
-<script src="competition.js?v=2.5.34"></script>
+<script src="competition.js?v=2.6.0"></script>
 <script>
 function _togglePwEye(id, btn){
   var inp = document.getElementById(id);
@@ -14342,6 +14357,22 @@ function _togglePwEye(id, btn){
     btn.innerHTML = show
       ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
       : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+  }
+}
+</script>
+<script>
+function switchAttSub(mode){
+  const isAsg = mode === 'asg';
+  const bAtt = document.getElementById('attSubAtt');
+  const bAsg = document.getElementById('attSubAsg');
+  const pAtt = document.getElementById('attPaneMain');
+  const pAsg = document.getElementById('attPaneAsg');
+  if(bAtt) bAtt.classList.toggle('on', !isAsg);
+  if(bAsg) bAsg.classList.toggle('on', isAsg);
+  if(pAtt) pAtt.classList.toggle('hidden', isAsg);
+  if(pAsg) pAsg.classList.toggle('hidden', !isAsg);
+  if(isAsg && pAsg && window.CompUI && typeof CompUI.renderAsgInto === 'function'){
+    CompUI.renderAsgInto(pAsg);
   }
 }
 </script>

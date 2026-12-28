@@ -150,7 +150,7 @@ const CSS = `
 .cu-err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:14px;padding:12px;font-size:12.5px;font-weight:700;margin-bottom:10px;line-height:1.7}
 .cu-ent{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:12px}
 .cu-ent .pt{font-weight:900;white-space:nowrap}.cu-ent .pt.pos{color:#059669}.cu-ent .pt.neg{color:#dc2626}.cu-ent.void{opacity:.5;text-decoration:line-through}
-.cu-q{border:1.5px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}
+.cu-q{border:1.5px solid var(--bd);border-radius:16px;padding:13px;margin-bottom:10px}
 .cu-opt{display:flex;gap:8px;align-items:center;padding:9px 10px;border:1.5px solid var(--bd);border-radius:11px;margin-top:6px;cursor:pointer;font-size:13px}
 .cu-opt.on{border-color:var(--g2);background:rgba(16,185,129,.12)}.cu-opt.right{border-color:#10b981;background:rgba(16,185,129,.18)}.cu-opt.wrong{border-color:#ef4444;background:rgba(239,68,68,.12)}
 .cu-chat{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto;padding:4px 2px 8px}
@@ -208,6 +208,79 @@ const CSS = `
 .cu-qk{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px}
 .cu-warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:12px;padding:10px;font-size:12px;font-weight:700;margin-bottom:10px;line-height:1.7}
 .cu-delta.up{color:#059669}.cu-delta.dn{color:#dc2626}.cu-delta.eq{color:var(--mut)}
+/* ── v2.5.35: توحيد الهوية البصرية مع التطبيق الأساسي وتحسين الجداول والنماذج ── */
+.cu-root{--g:#0e9f6e;--g-dark:#064e3b;--navy:#0f172a;--bg:#f1f5f9;--bd:#e2e8f0;--soft:#eef2f6}
+.cu-card{border-radius:20px;border:1px solid var(--bd);box-shadow:0 2px 10px rgba(15,23,42,.045);padding:15px}
+.cu-h{font-size:14.5px;color:var(--navy)}
+.cu-h .dot{width:4px;height:18px;border-radius:4px;background:var(--g)}
+#studentPortal[data-dark="1"] .cu-h{color:var(--ink)}
+.cu-stat{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px 10px;box-shadow:0 1px 4px rgba(15,23,42,.03)}
+.cu-stat b{color:var(--navy);font-size:20px}
+#studentPortal[data-dark="1"] .cu-stat b{color:var(--ink)}
+.cu-tabs{gap:6px;padding:9px 10px;background:#ffffff;border-bottom:1px solid var(--bd)}
+.cu-tabs button{border-radius:99px;padding:8px 14px;font-size:12px;background:#f1f5f9;color:#475569;border:1px solid transparent}
+.cu-tabs button.on{background:var(--g);color:#fff;box-shadow:0 3px 10px rgba(14,159,110,.25)}
+.cu-cbar{background:#f8fafc;border-bottom:1px solid var(--bd);padding:9px 12px}
+.cu-cbar .cu-sel{border-radius:14px;background:#fff;border-color:#cbd5e1;font-weight:800;color:var(--navy)}
+.cu-btn{border-radius:14px;font-weight:800;box-shadow:0 2px 8px rgba(14,159,110,.18)}
+.cu-btn.sec{box-shadow:none;background:#f1f5f9;color:var(--navy);border:1px solid #e2e8f0}
+.cu-btn.red{box-shadow:none}
+.cu-btn.amb{box-shadow:none}
+.cu-tbl td.nm,.cu-tbl th.nm{min-width:124px;max-width:170px;white-space:normal;line-height:1.38;font-weight:800}
+.cu-tbl th{background:#f8fafc;padding:9px 7px;color:#475569}
+.cu-tbl td{padding:9px 7px}
+.cu-g th{min-width:80px;background:#f8fafc;padding:8px 5px;line-height:1.35;color:#334155}
+.cu-g td.nm,.cu-g th.nm{min-width:112px;max-width:136px;line-height:1.35}
+.cu-g-actions{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
+.cu-g-actions .cu-btn{flex:1 1 auto;justify-content:center;display:inline-flex;align-items:center;gap:5px}
+.cu-toolbar{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.cu-seg-row{display:flex;gap:4px;background:#e2e8f0;padding:4px;border-radius:14px;overflow-x:auto;scrollbar-width:none}
+.cu-seg-row::-webkit-scrollbar{display:none}
+.cu-seg-row button{flex:1 0 auto;border:0;background:transparent;color:#475569;font:inherit;font-size:11.5px;font-weight:800;padding:8px 10px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.cu-seg-row button.on{background:#0f172a;color:#fff;box-shadow:0 2px 8px rgba(15,23,42,.18)}
+.cu-act-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cu-wdays-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:11px 12px;margin-bottom:12px}
+.cu-wdays-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.cu-wdays-top b{font-size:12.5px;color:var(--navy)}
+.cu-cat-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:10px;margin-bottom:8px}
+.cu-cat-card .cat-head{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.cu-cat-card .cat-nums{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cu-cat-card .cat-lbl{font-size:10.5px;font-weight:800;color:#64748b;margin-bottom:3px;display:block}
+.cu-pill.dark-on{background:#0f172a;color:#fff;border-color:#0f172a}
+.cu-meta-line{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:11.5px;color:#64748b;line-height:1.6}
+.cu-chips{gap:6px}
+.cu-chips .cu-pill{padding:7px 11px;font-size:11.5px}
+.cu-podium{gap:8px;padding:6px 2px 2px}
+.cu-pod{border-radius:16px 16px 10px 10px;border:1px solid var(--bd)}
+.cu-pod.p1{background:linear-gradient(180deg,#fef9c3,#fef3c7);border-color:#fde68a}
+/* ── v2.6.0: خلفية إسلامية، شارة مكتمل أسبوعياً، منصة التكريم، استوديو الشهادات ── */
+.cu-overlay{isolation:isolate}
+.cu-overlay::before{content:"";position:absolute;inset:0;background:url("assets/islamic-bg.jpg") repeat;background-size:320px 320px;opacity:.34;pointer-events:none;z-index:-1}
+.cu-g .rem{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:2px;padding:1px 5px;border-radius:99px;margin-top:3px;transition:background .15s ease}
+.cu-g .rem:active{transform:scale(.95)}
+.cu-g .rem.done{background:#dcfce7;color:#166534;font-weight:900;padding:2px 6px}
+.cu-g input.cell-done{background:#f0fdf4;border-color:#86efac}
+.cu-sum-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed #cbd5e1}
+.cu-sum-item{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:7px 4px;text-align:center}
+.cu-sum-item b{display:block;font-size:14px;color:#064e3b;font-weight:900}
+.cu-sum-item span{font-size:9.5px;color:#64748b;font-weight:700}
+.cu-pod-switch{display:flex;gap:4px;background:#e2e8f0;padding:4px;border-radius:12px;margin-bottom:10px}
+.cu-pod-switch button{flex:1;border:0;background:transparent;color:#475569;font:inherit;font-size:11.5px;font-weight:800;padding:7px 8px;border-radius:9px;cursor:pointer}
+.cu-pod-switch button.on{background:#064e3b;color:#fff;box-shadow:0 2px 6px rgba(6,78,59,.22)}
+.cu-pod-wrap{border-radius:18px;padding:14px 10px 12px;background:linear-gradient(155deg,#064e3b,#047857);color:#fff;position:relative;overflow:hidden;margin-bottom:12px;box-shadow:0 8px 24px rgba(6,78,59,.22)}
+.cu-pod-wrap::before{content:"";position:absolute;inset:0;background:url("assets/podium-bg.jpg") center/cover no-repeat;opacity:.32;pointer-events:none}
+.cu-pod-wrap > *{position:relative;z-index:1}
+.cu-pod-wrap .cu-pod{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);backdrop-filter:blur(4px);color:#fff}
+.cu-pod-wrap .cu-pod.p1{background:linear-gradient(180deg,rgba(250,204,21,.34),rgba(217,119,6,.22));border-color:rgba(253,224,71,.7)}
+.cu-pod-wrap .cu-pod .n{color:#fff}
+.cu-pod-wrap .cu-pod .p{color:#fde68a}
+.cu-cert-cv{width:100%;height:auto;border-radius:14px;border:1px solid #cbd5e1;box-shadow:0 8px 24px rgba(15,23,42,.12);background:#fff;display:block}
+.cu-cert-tpl{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:10px}
+.cu-cert-tpl button{border:1.5px solid #e2e8f0;background:#fff;border-radius:12px;padding:8px 6px;font:inherit;font-size:11.5px;font-weight:800;color:#334155;cursor:pointer}
+.cu-cert-tpl button.on{border-color:#0e9f6e;background:#ecfdf5;color:#065f46}
+.cu-att-asg-host{padding:2px 0 80px}
+
+
 @media print{body.cu-printing>*:not(#cuPrintArea){display:none!important}#cuPrintArea{display:block!important;direction:rtl;font-family:inherit;color:#000;background:#fff;padding:12px}
  #cuPrintArea table{width:100%;border-collapse:collapse}#cuPrintArea th,#cuPrintArea td{border:1px solid #999;padding:5px;font-size:11px;text-align:center}#cuPrintArea h2{margin:0 0 6px}}
 #cuPrintArea{display:none}
@@ -562,7 +635,7 @@ async function sAsgSubmit(){
 const T = {el: null, tab: 'comps', comps: null, cid: null, comp: null, roster: null, defaults: null, today: null, lb: null,
            G: {date: null, data: null, orig: {}, edits: {}, state: {}, focus: null}, P: {sids: new Set(), cats: new Set(), amt: '', reason: '', date: '', q: ''},
            pts: null, outbox: [], flushing: false, timer: null, chat: {sid: null, name: '', rows: [], last: 0, pend: []}, rep: null, repMode: 'all', repWeek: 1, repSid: ''};
-const TABS = [['comps', '<svg class="ic"><use href="#i-trophy"/></svg> المسابقات'], ['board', '<svg class="ic"><use href="#i-chart-column"/></svg> الترتيب'], ['grid', '<svg class="ic"><use href="#i-square-pen"/></svg> التقييم'], ['pts', '<svg class="ic"><use href="#i-plus"/></svg> النقاط'], ['asg', '<svg class="ic"><use href="#i-clipboard-list"/></svg> الواجبات'], ['rep', '<svg class="ic"><use href="#i-trending-up"/></svg> التقارير']];
+const TABS = [['comps', '<svg class="ic"><use href="#i-trophy"/></svg> المسابقات'], ['board', '<svg class="ic"><use href="#i-chart-column"/></svg> الترتيب'], ['grid', '<svg class="ic"><use href="#i-square-pen"/></svg> التقييم'], ['pts', '<svg class="ic"><use href="#i-plus"/></svg> النقاط'], ['rep', '<svg class="ic"><use href="#i-trending-up"/></svg> التقارير']];
 const NEEDS_COMP = ['board', 'grid', 'pts', 'rep'];
 const OB_KEY = 'ridwan_comp_outbox';
 function obLoad(){ try { return JSON.parse(localStorage.getItem(OB_KEY) || '[]'); } catch(e){ return []; } }
@@ -584,6 +657,25 @@ function syncBadge(){
 
 CU.close = () => tClose();
 CU.isOpen = () => Boolean(T.el && T.el.isConnected);
+CU.openCert = (opts) => openCertStudio(opts || {});
+CU.renderAsgInto = async function(container){
+  if(!container) return;
+  injectCss();
+  if(!canComp()){ container.innerHTML = '<div class="cu-warn">ليست لديك صلاحية لإدارة الواجبات.</div>'; return; }
+  container.classList.add('cu-root', 'cu-att-asg-host');
+  container.innerHTML = skel(2);
+  if(!container.dataset.asgBound){
+    container.dataset.asgBound = '1';
+    bindClicks(container, TH);
+  }
+  const prevMain = $('cuMain');
+  window._cuAsgHost = container;
+  try {
+    await tAsgInto(container);
+  } catch(e){
+    container.innerHTML = errBox(e.message || 'تعذّر تحميل الواجبات');
+  }
+};
 CU.open = async function(tab){
   if(tab === 'chat'){ tClose(); if(typeof goTab === 'function') goTab('inbox'); return; }
   injectCss();
@@ -671,6 +763,7 @@ function tNeedComp(){
   return false;
 }
 async function tGo(tab){
+  if(tab === 'asg' && !$('cuMain') && window._cuAsgHost){ return tAsgInto(window._cuAsgHost); }
   T.tab = tab; clearInterval(T.timer); clearInterval(T.chatTimer); chReset(); tMarkTabs(); tCbar();
   const main = $('cuMain'); if(!main) return; main.scrollTop = 0;
   if(NEEDS_COMP.includes(tab) && !tNeedComp()) return;
@@ -704,10 +797,20 @@ const TH = {
   f_catup: t => { const i = Number(t.dataset.i); if(i > 0){ [F.cats[i - 1], F.cats[i]] = [F.cats[i], F.cats[i - 1]]; fCats(); } },
   f_catdn: t => { const i = Number(t.dataset.i); if(i < F.cats.length - 1){ [F.cats[i + 1], F.cats[i]] = [F.cats[i], F.cats[i + 1]]; fCats(); } },
   f_catreset: () => { F.cats = JSON.parse(JSON.stringify(T.defaults.categories)).map(c => ({...c, daily_max_points: null, is_active: true})); fCats(); },
+  f_wdays: t => { const n = Math.max(1, Math.min(14, Number(t.dataset.n) || 6)); F.settings.weekly_days = n; const wi = $('fWdays'); if(wi) wi.value = n; fCats(); },
+  f_recalc_daily: () => { const wd = Math.max(1, Math.min(14, Number(F.settings.weekly_days) || 6)); F.cats.forEach(c => { if(c.kind === 'core') c.daily_max_points = null; }); fCats(); toast2('تم ضبط الحد اليومي تلقائياً = الأسبوعي ÷ ' + AD(wd)); },
+  f_recalc_weekly: () => { const wd = Math.max(1, Math.min(14, Number(F.settings.weekly_days) || 6)); F.cats.forEach(c => { if(c.kind === 'core'){ const dVal = (c.daily_max_points !== '' && c.daily_max_points != null) ? Number(c.daily_max_points) : (Number(c.weekly_max_points || 0) / 5); if(!isNaN(dVal) && dVal >= 0){ c.daily_max_points = Math.round(dVal * 100) / 100; c.weekly_max_points = Math.round(dVal * wd * 100) / 100; } } }); fCats(); toast2('تم تحديث الحد الأسبوعي = اليومي × ' + AD(wd)); },
   f_itemadd: () => { F.settings.bonus_items.push({name: '', points: 2}); fItems(); },
   f_itemdel: t => { F.settings.bonus_items.splice(Number(t.dataset.i), 1); fItems(); },
   /* التقييم اليومي */
   g_prev: () => gShift(-1), g_next: () => gShift(1), g_save: () => gSave(), g_q: t => gQuick(t.dataset.q), g_col: t => gColFill(t.dataset.c), g_row: t => gRowToggle(t.dataset.s), g_auto_day: () => gAutoFromDaily(), g_fill_all_max: () => gFillAllMax(), g_tap_mode: () => { T.G.tapMode = (T.G.tapMode === false); gRender(); },
+  g_wkdet: t => gWeekDetail(t.dataset.s, t.dataset.c),
+  p_low: () => pSelectLowest(),
+  b_podmode: t => { T.podMode = t.dataset.m || 'all'; tBoardRender(); },
+  b_sharepod: () => sharePodiumCard(),
+  d_cert: t => openCertStudio({studentId: t.dataset.s, type: 'comp'}),
+  r_cert: () => openCertStudio({studentId: T.repSid, type: 'comp'}),
+  t_cert: () => openCertStudio({type: 'juz'}),
   /* الترتيب */
   b_lvl: t => { T.bLvl = t.dataset.l || ''; tBoardRender(); }, b_hq: t => { T.bHq = t.dataset.h || ''; tBoardRender(); }, detail: t => tDetail(t.dataset.s),
   d_edit: t => entEdit(t.dataset.id, t.dataset.p, t.dataset.v), d_void: t => entVoid(t.dataset.id, false), d_restore: t => entVoid(t.dataset.id, true),
@@ -831,7 +934,7 @@ async function tForm(id){
     F = {id: id || null, expected: comp ? comp.updated_at : null, name: comp ? comp.name : '', desc: comp ? comp.description : '', start: comp ? String(comp.start_date).slice(0, 10) : dfl.today,
          end: comp ? String(comp.end_date).slice(0, 10) : addDays(dfl.today, 29), halaqas: new Set(hqs), parts: new Map(), status: comp ? comp.status : 'draft',
          cats: cats ? cats.map(c => ({id: c.id, key: c.key, name: c.name, weekly_max_points: c.weekly_max_points, daily_max_points: c.daily_max_points == null ? null : c.daily_max_points, kind: c.kind, is_active: c.is_active})) : JSON.parse(JSON.stringify(dfl.categories)).map(c => ({...c, is_active: true})),
-         settings: {show_ranking: s0.show_ranking !== false, levels: s0.levels !== false, bonus_weekly_cap: s0.bonus_weekly_cap, tz: s0.tz, bonus_items: JSON.parse(JSON.stringify(s0.bonus_items || []))}};
+         settings: {show_ranking: s0.show_ranking !== false, levels: s0.levels !== false, bonus_weekly_cap: s0.bonus_weekly_cap, weekly_days: Math.max(1, Math.min(14, Number(s0.weekly_days) || 6)), tz: s0.tz, bonus_items: JSON.parse(JSON.stringify(s0.bonus_items || []))}};
     parts.filter(p => p.status === 'active').forEach(p => F.parts.set(p.student_id, {level: p.level || 'متوسط', note: p.target_note || ''}));
     if(!id && F.halaqas.size) (ro.students || []).filter(s => F.halaqas.has(String(s.halaqa_id))).forEach(s => F.parts.set(s.id, {level: 'متوسط', note: ''}));
   } catch(e){ m.remove(); toast2('❌ ' + e.message); return; }
@@ -848,7 +951,7 @@ function fRender(m){
       <div class="cu-chips"><span class="cu-mut" style="align-self:center">المدة:</span>${[14, 30, 60].map(n => `<button class="cu-pill" data-act="f_dur" data-n="${n}">${AD(n)} يوماً</button>`).join('')}<span class="cu-mut" id="fDays" style="align-self:center"></span></div></div>
     <div class="cu-card"><div class="cu-h">النطاق: الحلقات المشمولة</div><div id="fHq"></div></div>
     <div class="cu-card"><div class="cu-h">الطلاب المشاركون <span class="cu-mut" id="fPc"></span></div><div id="fParts"></div></div>
-    <div class="cu-card"><div class="cu-h">شبكة التقييم (المجالات)</div><div class="cu-mut" style="margin-bottom:8px">لكل مجال: الاسم، ثم <b>الحد الأسبوعي</b>، ثم <b>الحد اليومي</b> (إن تركته فارغاً يُحسب تلقائياً = الأسبوعي ÷ ٥). المجموع الأسبوعي الافتراضي ١٠٠ نقطة.</div><div id="fCats"></div></div>
+    <div class="cu-card"><div class="cu-h"><span class="dot"></span>شبكة التقييم (المجالات)</div><div id="fCats"></div></div>
     <div class="cu-card"><div class="cu-h">الإعدادات</div>
       <label class="cu-row" style="margin-bottom:8px"><input type="checkbox" data-s="show_ranking" ${F.settings.show_ranking ? 'checked' : ''}> <span style="font-size:12.5px;font-weight:700">إظهار الترتيب الحي للطلاب (النتائج النهائية تظهر دائماً بعد الانتهاء)</span></label>
       <label class="cu-row" style="margin-bottom:8px"><input type="checkbox" data-s="levels" ${F.settings.levels ? 'checked' : ''}> <span style="font-size:12.5px;font-weight:700">تفعيل مستويات الطلاب (مبتدئ / متوسط / متقدم) للمقارنة العادلة</span></label>
@@ -879,14 +982,42 @@ function fParts(){
 }
 function fCats(){
   const box = $('fCats'); if(!box) return;
+  const wd = Math.max(1, Math.min(14, Number(F.settings.weekly_days) || 6));
   const core = F.cats.filter(c => c.kind === 'core' && c.is_active).reduce((a, c) => a + Number(c.weekly_max_points || 0), 0);
-  box.innerHTML = F.cats.map((c, i) => `<div class="cu-row" style="padding:6px 0;border-bottom:1px solid var(--bd);${c.is_active ? '' : 'opacity:.5'}">
-      <input class="cu-in" style="flex:1;padding:8px" data-cn="${i}" value="${E(c.name)}" placeholder="اسم المجال" maxlength="60">
-      <input class="cu-in" style="width:62px;padding:8px;text-align:center" type="number" min="0" step="0.5" data-cm="${i}" value="${c.weekly_max_points}" title="الحد الأسبوعي">
-      <input class="cu-in" style="width:62px;padding:8px;text-align:center" type="number" min="0" step="0.5" data-cd="${i}" value="${c.daily_max_points == null ? '' : c.daily_max_points}" placeholder="${NF(Number(c.weekly_max_points || 0) / 5)}" title="الحد اليومي (فارغ = الأسبوعي ÷ ٥)">
-      <div style="display:flex;flex-direction:column;gap:2px"><button class="cu-pill" style="padding:1px 7px" data-act="f_catup" data-i="${i}">▲</button><button class="cu-pill" style="padding:1px 7px" data-act="f_catdn" data-i="${i}">▼</button></div>
-      <button class="cu-btn red sm" data-act="f_catdel" data-i="${i}"><svg class="ic"><use href="#i-x"/></svg></button></div>${c.kind === 'bonus' ? '<div class="cu-mut" style="font-size:10px"><svg class="ic"><use href="#i-star"/></svg> مجال مكافآت (يُستخدم من لوحة النقاط)</div>' : ''}`).join('')
-    + `<div class="cu-row wrap" style="margin-top:10px"><button class="cu-btn sec sm" data-act="f_catadd">＋ إضافة مجال</button><button class="cu-btn sec sm" data-act="f_catreset">↺ الافتراضي</button><span class="cu-mut">المجموع الأسبوعي: <b style="color:var(--ink)">${NF(core)}</b></span></div>`;
+  const wdaysHtml = `<div class="cu-wdays-box">
+    <div class="cu-wdays-top"><b>أيام التحفيظ في الأسبوع</b><span class="cu-mut" style="margin:0">الافتراضي: <b>٦ أيام</b> (السبت – الخميس)</span></div>
+    <div class="cu-chips" style="margin-top:0;align-items:center">
+      ${[5, 6, 7].map(n => `<button type="button" class="cu-pill ${wd === n ? 'dark-on' : ''}" data-act="f_wdays" data-n="${n}">${AD(n)} أيام${n === 6 ? ' (السبت–الخميس)' : ''}</button>`).join('')}
+      <input class="cu-in" id="fWdays" type="number" min="1" max="14" step="1" data-s="weekly_days" value="${wd}" style="width:68px;padding:6px 8px;text-align:center;font-weight:800" title="عدد الأيام المخصص">
+    </div>
+    <div class="cu-row wrap" style="margin-top:8px">
+      <button type="button" class="cu-btn sec sm" data-act="f_recalc_daily">حساب اليومي = الأسبوعي ÷ ${AD(wd)}</button>
+      <button type="button" class="cu-btn sec sm" data-act="f_recalc_weekly">حساب الأسبوعي = اليومي × ${AD(wd)}</button>
+    </div>
+    <div class="cu-sum-bar">
+      <div class="cu-sum-item"><b>${NF(core)}</b><span>المجموع الأسبوعي</span></div>
+      <div class="cu-sum-item"><b>${NF(Math.round((core / wd) * 100) / 100)}</b><span>اليومي (÷ ${AD(wd)})</span></div>
+      <div class="cu-sum-item"><b>${NF(core * Math.max(1, Math.ceil((Math.round((new Date(F.end) - new Date(F.start)) / 864e5) + 1) / 7) || 1))}</b><span>إجمالي المسابقة</span></div>
+    </div>
+    <div class="cu-mut" style="margin-top:6px;font-size:10.5px">إذا تركت الحد اليومي فارغاً يُحسب تلقائياً = الأسبوعي ÷ ${AD(wd)}. يمكنك أيضاً كتابة حد يومي مخصص لكل مجال.</div>
+  </div>`;
+  box.innerHTML = wdaysHtml + F.cats.map((c, i) => {
+    const autoDaily = Math.round((Number(c.weekly_max_points || 0) / wd) * 100) / 100;
+    return `<div class="cu-cat-card" style="${c.is_active ? '' : 'opacity:.5'}">
+      <div class="cat-head">
+        <input class="cu-in" style="flex:1;padding:8px 10px;font-weight:800" data-cn="${i}" value="${E(c.name)}" placeholder="اسم المجال" maxlength="60">
+        <button type="button" class="cu-pill" style="padding:5px 8px" data-act="f_catup" data-i="${i}" title="أعلى">▲</button>
+        <button type="button" class="cu-pill" style="padding:5px 8px" data-act="f_catdn" data-i="${i}" title="أسفل">▼</button>
+        <button type="button" class="cu-btn red sm" data-act="f_catdel" data-i="${i}" title="حذف"><svg class="ic"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="cat-nums">
+        <div><span class="cat-lbl">الحد الأسبوعي</span><input class="cu-in" style="padding:7px 10px;text-align:center;font-weight:800" type="number" min="0" step="0.5" data-cm="${i}" value="${c.weekly_max_points}"></div>
+        <div><span class="cat-lbl">الحد اليومي (تلقائي ${NF(autoDaily)})</span><input class="cu-in" style="padding:7px 10px;text-align:center;font-weight:800" type="number" min="0" step="0.5" data-cd="${i}" value="${c.daily_max_points == null ? '' : c.daily_max_points}" placeholder="${NF(autoDaily)}"></div>
+      </div>
+      ${c.kind === 'bonus' ? '<div class="cu-mut" style="font-size:10px;margin-top:6px"><svg class="ic"><use href="#i-star"/></svg> مجال مكافآت (يُستخدم من لوحة النقاط)</div>' : ''}
+    </div>`;
+  }).join('')
+    + `<div class="cu-row wrap" style="margin-top:10px;justify-content:space-between"><div class="cu-row"><button type="button" class="cu-btn sec sm" data-act="f_catadd">＋ إضافة مجال</button><button type="button" class="cu-btn sec sm" data-act="f_catreset">↺ الافتراضي</button></div><span class="cu-mut">المجموع الأسبوعي: <b style="color:var(--navy)">${NF(core)}</b></span></div>`;
 }
 function fItems(){
   const box = $('fItems'); if(!box) return;
@@ -896,7 +1027,7 @@ function fItems(){
 function fInput(e){
   const t = e.target; if(!F) return;
   if(t.dataset.f){ F[t.dataset.f] = t.value; if(t.dataset.f === 'start' || t.dataset.f === 'end') fDays(); }
-  else if(t.dataset.s){ F.settings[t.dataset.s] = t.type === 'checkbox' ? t.checked : t.value; if(t.dataset.s === 'levels') fParts(); }
+  else if(t.dataset.s){ F.settings[t.dataset.s] = t.type === 'checkbox' ? t.checked : t.value; if(t.dataset.s === 'levels') fParts(); if(t.dataset.s === 'weekly_days' && e.type === 'change'){ F.settings.weekly_days = Math.max(1, Math.min(14, Number(t.value) || 6)); fCats(); } }
   else if(t.dataset.h){ t.checked ? F.halaqas.add(t.dataset.h) : F.halaqas.delete(t.dataset.h);
     (T.roster.students || []).forEach(s => { if(String(s.halaqa_id) === t.dataset.h){ if(t.checked){ if(!F.parts.has(s.id)) F.parts.set(s.id, {level: 'متوسط', note: ''}); } else F.parts.delete(s.id); } }); fParts(); }
   else if(t.dataset.sid){ t.checked ? F.parts.set(t.dataset.sid, F.parts.get(t.dataset.sid) || {level: 'متوسط', note: ''}) : F.parts.delete(t.dataset.sid); fParts(); }
@@ -909,9 +1040,16 @@ function fInput(e){
   else if(t.dataset.ip != null){ F.settings.bonus_items[Number(t.dataset.ip)].points = t.value; }
 }
 function fPayload(){
+  const wd = Math.max(1, Math.min(14, Number(F.settings.weekly_days) || 6));
   return {id: F.id || undefined, expected_updated_at: F.expected || undefined, name: F.name.trim(), description: F.desc.trim(), start_date: F.start, end_date: F.end, halaqa_ids: [...F.halaqas],
-    settings: {show_ranking: !!F.settings.show_ranking, levels: !!F.settings.levels, bonus_weekly_cap: Number(F.settings.bonus_weekly_cap) || 0, bonus_items: F.settings.bonus_items.filter(x => String(x.name).trim()).map(x => ({name: String(x.name).trim(), points: Number(x.points) || 0}))},
-    categories: F.cats.map(c => ({id: c.id, key: c.key, name: String(c.name).trim(), weekly_max_points: Number(c.weekly_max_points), daily_max_points: (c.daily_max_points === '' || c.daily_max_points == null) ? null : Number(c.daily_max_points), kind: c.kind, is_active: c.is_active})),
+    settings: {show_ranking: !!F.settings.show_ranking, levels: !!F.settings.levels, bonus_weekly_cap: Number(F.settings.bonus_weekly_cap) || 0, weekly_days: wd, bonus_items: F.settings.bonus_items.filter(x => String(x.name).trim()).map(x => ({name: String(x.name).trim(), points: Number(x.points) || 0}))},
+    categories: F.cats.map(c => {
+      const wMax = Number(c.weekly_max_points);
+      const dMax = (c.daily_max_points === '' || c.daily_max_points == null)
+        ? Math.round((wMax / wd) * 100) / 100
+        : Number(c.daily_max_points);
+      return {id: c.id, key: c.key, name: String(c.name).trim(), weekly_max_points: wMax, daily_max_points: dMax, kind: c.kind, is_active: c.is_active};
+    }),
     participants: [...F.parts.entries()].map(([sid, p]) => ({student_id: sid, level: p.level, target_note: p.note}))};
 }
 function fCheck(){
@@ -994,11 +1132,30 @@ function tBoardRender(){
   const c = T.comp.competition, lb = T.lb, rows = lb.rows || [];
   const levels = [...new Set(rows.map(r => r.level).filter(Boolean))], hqs = [...new Set(rows.map(r => String(r.halaqa_id)))];
   let list = rows; if(T.bLvl) list = list.filter(r => r.level === T.bLvl); if(T.bHq) list = list.filter(r => String(r.halaqa_id) === T.bHq);
-  const top = rows.slice(0, 3), order = [top[1], top[0], top[2]].filter(Boolean);
+  const podMode = T.podMode || 'all';
+  const podWk = Number(T.podWk || lb.elapsed_weeks || 1);
+  const podRows = podMode === 'week'
+    ? rows.map(r => ({...r, _score: Number((r.weeks && r.weeks[podWk]) || 0)})).sort((a, b) => b._score - a._score).slice(0, 3).map((x, i) => ({...x, rank: i + 1, total: x._score}))
+    : rows.slice(0, 3).map(x => ({...x, _score: Number(x.total || 0)}));
+  T._lastPod = {mode: podMode, week: podWk, title: podMode === 'week' ? 'منصة تكريم الأسبوع ' + AD(podWk) : 'منصة التكريم الكاملة للمسابقة', compName: c.name, winners: podRows};
+  const order = [podRows[1], podRows[0], podRows[2]].filter(Boolean);
   let h = `<div class="cu-grid2" style="margin-bottom:12px"><div class="cu-stat"><b>${AD(lb.participants)}</b><span>المشاركون</span></div><div class="cu-stat"><b>${AD(lb.elapsed_weeks)}/${AD(lb.weeks_total)}</b><span>الأسبوع</span></div>
     <div class="cu-stat"><b>${c.state === 'running' ? AD(c.days_left) : '—'}</b><span>أيام متبقية</span></div><div class="cu-stat"><b style="font-size:15px">${rows[0] && rows[0].total > 0 ? E(rows[0].name) : '—'}</b><span>المتصدر</span></div></div>`;
   if(c.state === 'ended') h += `<div class="cu-warn" style="background:#ecfdf5;border-color:#6ee7b7;color:#065f46"><svg class="ic"><use href="#i-flag"/></svg> انتهت المسابقة — هذه النتائج النهائية.</div>`;
-  if(top.length && top[0].total > 0) h += `<div class="cu-card"><div class="cu-podium">${order.map(x => `<div class="cu-pod p${Math.min(3, x.rank)}"><div class="m">${x.rank === 1 ? '<svg class="ic ic-gold"><use href="#i-medal"/></svg>' : x.rank === 2 ? '<svg class="ic ic-silver"><use href="#i-medal"/></svg>' : '<svg class="ic ic-bronze"><use href="#i-medal"/></svg>'}</div><div class="n">${E(x.name)}</div><div class="p">${NF(x.total)}</div></div>`).join('')}</div></div>`;
+  if(rows.length && rows[0].total > 0){
+    h += `<div class="cu-pod-wrap">
+      <div class="cu-pod-switch">
+        <button type="button" class="${podMode === 'all' ? 'on' : ''}" data-act="b_podmode" data-m="all">منصة المسابقة الكاملة</button>
+        <button type="button" class="${podMode === 'week' ? 'on' : ''}" data-act="b_podmode" data-m="week">منصة الأسبوع</button>
+      </div>
+      ${podMode === 'week' ? `<select class="cu-sel" id="podWkSel" style="margin-bottom:8px;padding:6px 10px;font-size:12px;font-weight:800;background:rgba(255,255,255,.94);color:#0f172a" onchange="T.podWk=Number(this.value);tBoardRender()">${Array.from({length: lb.weeks_total || 1}, (_, i) => `<option value="${i + 1}" ${podWk === i + 1 ? 'selected' : ''}>الأسبوع ${AD(i + 1)}</option>`).join('')}</select>` : ''}
+      <div class="cu-podium">${order.map(x => `<div class="cu-pod p${Math.min(3, x.rank)}"><div class="m">${x.rank === 1 ? '<svg class="ic ic-gold"><use href="#i-medal"/></svg>' : x.rank === 2 ? '<svg class="ic ic-silver"><use href="#i-medal"/></svg>' : '<svg class="ic ic-bronze"><use href="#i-medal"/></svg>'}</div><div class="n">${E(x.name)}</div><div class="p">${NF(x.total)}</div></div>`).join('')}</div>
+      <div class="cu-row" style="margin-top:10px;justify-content:center">
+        <button type="button" class="cu-btn sm" style="background:#f59e0b;color:#fff;box-shadow:0 3px 10px rgba(245,158,11,.35)" data-act="b_sharepod">مشاركة بطاقة التكريم</button>
+        <button type="button" class="cu-btn sm" style="background:rgba(255,255,255,.22);color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:none" data-act="t_cert">شهادة تقدير</button>
+      </div>
+    </div>`;
+  }
   h += `<div class="cu-card"><div class="cu-h"><span class="dot"></span>الترتيب العام</div>`;
   if(levels.length > 1 || hqs.length > 1) h += `<div class="cu-chips" style="margin:0 0 8px">${levels.length > 1 ? `<button class="cu-pill ${T.bLvl ? '' : 'on'}" data-act="b_lvl" data-l="">كل المستويات</button>${LEVELS.filter(l => levels.includes(l)).map(l => `<button class="cu-pill ${T.bLvl === l ? 'on' : ''}" data-act="b_lvl" data-l="${l}">${l}</button>`).join('')}` : ''}
     ${hqs.length > 1 ? `<button class="cu-pill ${T.bHq ? '' : 'on'}" data-act="b_hq" data-h="">كل الحلقات</button>${hqs.map(x => `<button class="cu-pill ${T.bHq === x ? 'on' : ''}" data-act="b_hq" data-h="${E(x)}">${E(hqName(x))}</button>`).join('')}` : ''}</div>`;
@@ -1031,7 +1188,8 @@ async function tDetail(sid, reopen){
     <div class="cu-mut">المستوى: ${lvlChip(d.level)} ${d.target_note ? '· الهدف: ' + E(d.target_note) : ''}</div>
     <div class="cu-card" style="margin-top:10px"><div class="cu-h">نقاط كل مجال</div>${(d.categories || []).map(g => `<div style="margin-bottom:8px"><div class="cu-row" style="justify-content:space-between;font-size:12px;font-weight:800"><span>${g.kind === 'bonus' ? '<svg class="ic"><use href="#i-star"/></svg> ' : ''}${E(g.name)}</span><span>${NF(g.total)} <span class="cu-mut">/ ${NF(g.possible)}</span></span></div>${bar(g.possible > 0 ? 100 * g.total / g.possible : 0)}</div>`).join('')}</div>
     <div class="cu-card"><div class="cu-h">سجل العمليات</div>${entRows(d.entries, ce)}</div>
-    <div class="cu-grid2"><button class="cu-btn" data-act="d_pts" data-s="${E(sid)}"><svg class="ic"><use href="#i-plus"/></svg> إضافة/خصم نقاط</button><button class="cu-btn sec" data-act="d_print" data-s="${E(sid)}"><svg class="ic"><use href="#i-printer"/></svg> تقرير الطالب</button></div>`;
+    <div class="cu-grid2"><button class="cu-btn" data-act="d_pts" data-s="${E(sid)}"><svg class="ic"><use href="#i-plus"/></svg> إضافة/خصم نقاط</button><button class="cu-btn sec" data-act="d_print" data-s="${E(sid)}"><svg class="ic"><use href="#i-printer"/></svg> تقرير الطالب</button></div>
+    <button class="cu-btn full" style="margin-top:8px;background:linear-gradient(135deg,#0f172a,#1e293b)" data-act="d_cert" data-s="${E(sid)}">إصدار شهادة تقدير مخصصة</button>`;
 }
 async function entEdit(id, pts, ver){
   const v = await formModal('<svg class="ic"><use href="#i-pencil"/></svg> تعديل نقاط عملية', [{k: 'p', label: 'النقاط الجديدة', type: 'number', value: pts, step: '0.5', required: true}, {k: 'r', label: 'سبب التعديل (إلزامي)', type: 'textarea', required: true, ph: 'مثال: تصحيح خطأ في الإدخال'}], {ok: 'حفظ التعديل'});
@@ -1063,7 +1221,7 @@ async function gFetch(date){
     const c = T.comp.competition, today = ymd(new Date()), st = String(c.start_date).slice(0, 10), en = String(c.end_date).slice(0, 10);
     const d = date || (today < st ? st : today > en ? en : today);
     const wk = Math.floor((new Date(d + 'T12:00:00') - new Date(st + 'T12:00:00')) / 864e5 / 7) + 1;
-    const cats = (T.comp.categories || []).filter(x => x.is_active && x.kind === 'core').map(x => ({id: x.id, key: x.key, name: x.name, weekly_max: x.weekly_max_points, daily_max: x.daily_max != null ? x.daily_max : Math.round(x.weekly_max_points / 5 * 100) / 100}));
+    const cats = (T.comp.categories || []).filter(x => x.is_active && x.kind === 'core').map(x => ({id: x.id, key: x.key, name: x.name, weekly_max: x.weekly_max_points, daily_max: x.daily_max != null ? x.daily_max : Math.round(x.weekly_max_points / weeklyDaysOf(c.settings) * 100) / 100}));
     const own = role() === 'teacher' ? String(_currentUser.halaqa_id) : null;
     const rows = (T.comp.participants || []).filter(p => p.status === 'active' && (!own || String(p.halaqa_id) === own)).map(p => ({student_id: p.student_id, name: p.name, halaqa_id: p.halaqa_id, level: p.level, cells: {}}));
     const state = c.status === 'active' ? (today < st ? 'upcoming' : today > en ? 'ended' : 'running') : (c.status === 'ended' ? 'ended' : c.state);
@@ -1083,7 +1241,8 @@ async function gLoad(keep){
   gRender();
 }
 function gEditable(){ const d = T.G.data; return d && d.state === 'running' && d.status === 'active' && T.G.date <= d.today; }
-const dailyOf = cat => Number(cat.daily_max != null ? cat.daily_max : Math.round(cat.weekly_max / 5 * 100) / 100);
+const weeklyDaysOf = s => Math.max(1, Math.min(14, Number(s && s.weekly_days) || 6));
+const dailyOf = cat => { const wd = weeklyDaysOf(T.comp && T.comp.competition && T.comp.competition.settings); return Number(cat.daily_max != null ? cat.daily_max : Math.round(cat.weekly_max / wd * 100) / 100); };
 function gRem(k, cat){ const o = T.G.orig[k]; return Math.max(0, Number(cat.weekly_max) - (o.used - o.pts)); }
 function gLim(k, cat){ return Math.min(dailyOf(cat), gRem(k, cat)); }
 function gRender(){
@@ -1094,7 +1253,7 @@ function gRender(){
     <div class="cu-mut" style="text-align:center;margin-top:6px">الأسبوع ${AD(d.week)} · الرقم الباهت داخل الخانة = <b>الحد اليومي</b>، وتحتها مجموع الأسبوع من <b>الحد الأسبوعي</b>. يُحفظ ما تغيّر فقط.</div></div>`;
   if(!ed) h += `<div class="cu-warn">${d.state === 'ended' ? '<svg class="ic"><use href="#i-flag"/></svg> المسابقة منتهية — لا يمكن تعديل التقييم اليومي (التصحيح من لوحة النقاط بسبب موثق للمشرف).' : d.status !== 'active' ? '<svg class="ic"><use href="#i-pause"/></svg> المسابقة غير منشورة أو متوقفة — فعّلها من تبويب المسابقات للتقييم.' : d.state === 'upcoming' ? '<svg class="ic"><use href="#i-zap"/></svg> المسابقة لم تبدأ بعد.' : 'لا يمكن التقييم في تاريخ مستقبلي.'}</div>`;
   if(!d.rows.length) { main.innerHTML = h + emptyBox('<svg class="ic"><use href="#i-users"/></svg>', 'لا يوجد طلاب في نطاق تقييمك', 'المشاركون في هذه المسابقة ليسوا من حلقتك.'); return; }
-  if(ed) h += `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center">
+  if(ed) h += `<div class="cu-g-actions">
     <button type="button" class="cu-btn sm" data-act="g_auto_day" style="background:#0f766e"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> تعبئة تلقائية من سجل اليوم</button>
     <button type="button" class="cu-btn sec sm" data-act="g_fill_all_max"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg> تعبئة طلاب محددين بالحد</button>
     <button type="button" class="cu-btn sec sm" data-act="g_tap_mode" style="${T.G.tapMode !== false ? 'border-color:#0f766e;color:#0f766e;background:rgba(15,118,110,.08)' : ''}">${T.G.tapMode !== false ? '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg> اللمس السريع: مفعل' : '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.01"/><path d="M10 8h.01"/><path d="M14 8h.01"/><path d="M18 8h.01"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/><path d="M7 16h10"/></svg> وضع الكتابة'}</button>
@@ -1102,7 +1261,9 @@ function gRender(){
   h += `<div class="cu-card" style="padding:6px"><div class="cu-scroll"><table class="cu-g"><tr><th class="nm">الطالب <span style="font-size:9px;font-weight:500;color:var(--cu-muted)">(اضغط للاكمال)</span></th>${d.categories.map(c => `<th>${E(c.name)}<br><span style="font-weight:600">يومي ${NF(dailyOf(c))} · أسبوعي ${NF(c.weekly_max)}</span>${ed ? `<br><a href="#" data-act="g_col" data-c="${c.id}" style="color:var(--g);font-size:10px">ملء الكل</a>` : ''}</th>`).join('')}</tr>
     ${d.rows.map(row => `<tr><td class="nm" ${ed ? `data-act="g_row" data-s="${row.student_id}" style="cursor:pointer;text-decoration:underline dotted rgba(15,118,110,.45);text-underline-offset:4px" title="اضغط لملء أو مسح صف الطالب"` : ''}>${E(row.name)}</td>${d.categories.map(c => { const k = gk(row.student_id, c.id), o = G.orig[k], ev = G.edits[k], val = ev !== undefined ? ev : o.v;
       const cls = (ev !== undefined && ev !== o.v ? 'dirty ' : '') + (G.state[k] || '');
-      return `<td><input data-g="${k}" inputmode="decimal" autocomplete="off" class="${cls}" value="${E(val)}" placeholder="${NF(dailyOf(c))}" ${ed ? (T.G.tapMode !== false ? 'readonly' : '') : 'disabled'} title="المتاح اليوم: ${NF(gLim(k, c))}"><span class="rem">أسبوعي ${NF(o.used - o.pts + (val !== '' ? Number(val) || 0 : 0))}/${NF(c.weekly_max)}</span></td>`; }).join('')}</tr>`).join('')}</table></div></div>`;
+      const wkTot = o.used - o.pts + (val !== '' ? Number(val) || 0 : 0);
+      const isDone = Number(c.weekly_max) > 0 && wkTot >= Number(c.weekly_max) - 1e-9;
+      return `<td><input data-g="${k}" inputmode="decimal" autocomplete="off" class="${cls}${isDone ? ' cell-done' : ''}" value="${E(val)}" placeholder="${NF(dailyOf(c))}" ${ed ? (T.G.tapMode !== false ? 'readonly' : '') : 'disabled'} title="المتاح اليوم: ${NF(gLim(k, c))}"><span class="rem${isDone ? ' done' : ''}" data-act="g_wkdet" data-s="${E(row.student_id)}" data-c="${E(c.id)}" title="اضغط لعرض تفصيل أيام الأسبوع">${isDone ? 'مكتمل ✓ ' : 'أسبوعي '}${NF(wkTot)}/${NF(c.weekly_max)}</span></td>`; }).join('')}</tr>`).join('')}</table></div></div>`;
   h += `<div class="cu-bar2"><div class="cu-qk">${['+1', '+2', '+5', '+10', 'max', 'clear'].map(q => `<button class="cu-pill" data-act="g_q" data-q="${q}">${q === 'max' ? 'الحد' : q === 'clear' ? 'مسح' : q}</button>`).join('')}</div>
     <button class="cu-btn full" data-act="g_save" id="gSaveBtn" ${ed ? '' : 'disabled'}><svg class="ic"><use href="#i-save"/></svg> حفظ التقييم</button></div>`;
   main.innerHTML = h; gCount();
@@ -1118,7 +1279,7 @@ function gInput(t){
   const n = Number(raw), lim = gLim(k, cat), bad = raw !== '' && (isNaN(n) || n < 0 || n > lim + 1e-9);
   t.classList.toggle('bad', bad); t.classList.remove('ok', 'pend'); t.classList.toggle('dirty', raw !== G.orig[k].v && !bad);
   t.title = bad ? (n > dailyOf(cat) + 1e-9 ? 'أكبر من الحد اليومي (' + NF(dailyOf(cat)) + ')' : 'أكبر من المتبقي هذا الأسبوع (' + NF(gRem(k, cat)) + ')') : '';
-  const sp = t.nextElementSibling; if(sp && sp.classList.contains('rem')) sp.textContent = 'أسبوعي ' + NF(G.orig[k].used - G.orig[k].pts + (isNaN(n) ? 0 : n)) + '/' + NF(cat.weekly_max);
+  const sp = t.nextElementSibling; if(sp && sp.classList.contains('rem')){ const wt = G.orig[k].used - G.orig[k].pts + (isNaN(n) ? 0 : n); const dn = Number(cat.weekly_max) > 0 && wt >= Number(cat.weekly_max) - 1e-9; sp.classList.toggle('done', dn); t.classList.toggle('cell-done', dn); sp.textContent = (dn ? 'مكتمل ✓ ' : 'أسبوعي ') + NF(wt) + '/' + NF(cat.weekly_max); }
   gCount();
 }
 function gQuick(q){
@@ -1129,15 +1290,22 @@ function gQuick(q){
   inp.value = v === '' ? '' : String(Math.round(v * 100) / 100); gInput(inp);
 }
 
-function gSetVal(k, cat, valNum){
+function gSetVal(k, cat, valNum, skipZeroCap){
   const G = T.G;
   if(valNum === '' || valNum === null || valNum === undefined){
     G.edits[k] = '';
-  } else {
-    const capped = Math.max(0, Math.min(Number(valNum), gLim(k, cat)));
-    G.edits[k] = String(Math.round(capped * 10) / 10);
+    delete G.state[k];
+    return true;
   }
+  const lim = gLim(k, cat);
+  if(skipZeroCap && lim <= 0){
+    delete G.state[k];
+    return false;
+  }
+  const capped = Math.max(0, Math.min(Number(valNum), lim));
+  G.edits[k] = String(Math.round(capped * 10) / 10);
   delete G.state[k];
+  return true;
 }
 function gRowToggle(sid){
   const G = T.G, row = G.data.rows.find(r => r.student_id === sid);
@@ -1202,16 +1370,17 @@ function gFillAllMax(){
   modal.querySelector('#gSelApply').onclick = () => {
     const selected = new Set(Array.from(modal.querySelectorAll('.gSelChk:checked')).map(c => c.value));
     if(!selected.size){ toast2('اختر طالباً واحداً على الأقل'); return; }
+    let skipped = 0;
     rows.forEach(r => {
       if(!selected.has(r.student_id)) return;
       G.data.categories.forEach(c => {
         const k = gk(r.student_id, c.id);
-        gSetVal(k, c, gLim(k, c));
+        if(!gSetVal(k, c, gLim(k, c), true)) skipped++;
       });
     });
     modal.remove();
     gRender();
-    toast2('تمت تعبئة ' + AD(selected.size) + ' طالب بالحد اليومي');
+    toast2('تمت تعبئة ' + AD(selected.size) + ' طالب' + (skipped ? ' (تخطي ' + AD(skipped) + ' خانة لاكتمال الحد الأسبوعي)' : ' بالحد اليومي'));
   };
 }
 async function gAutoFromDaily(){
@@ -1380,7 +1549,7 @@ function pRender(){
   main.innerHTML = `${p.off ? (staleHtml() || '<div class="cu-warn"><svg class="ic"><use href="#i-wifi-off"/></svg> دون اتصال — ما تضيفه يُحفظ على جهازك ويُرفع عند عودة الإنترنت.</div>') : ''}${warn ? `<div class="cu-warn">${warn}</div>` : ''}${pendHtml()}
     <div class="cu-card"><div class="cu-h"><span class="dot"></span>إضافة أو خصم نقاط</div>
     <label class="cu-lbl">الطلاب — <b id="pSc">${AD(P.sids.size)}</b> محدد</label>
-    <div class="cu-row"><input class="cu-in" id="pSearch" placeholder="بحث عن طالب" value="${E(P.q || '')}"><button class="cu-btn sec sm" data-act="p_all">الكل</button><button class="cu-btn sec sm" data-act="p_none">مسح</button></div>
+    <div class="cu-row"><input class="cu-in" id="pSearch" placeholder="بحث عن طالب" value="${E(P.q || '')}"><button class="cu-btn sec sm" data-act="p_all">الكل</button><button class="cu-btn sec sm" data-act="p_low">الأقل نقاطاً</button><button class="cu-btn sec sm" data-act="p_none">مسح</button></div>
     <div id="pStuList" style="max-height:220px;overflow-y:auto;border:1px solid var(--bd);border-radius:12px;padding:2px 8px;margin-top:8px"></div>
     <label class="cu-lbl">مجالات التقييم — اختر واحداً أو أكثر</label>
     <div class="cu-chips" style="margin-top:0">${p.cats.map(c => `<button class="cu-pill ${P.cats.has(c.id) ? 'on' : ''}" data-act="p_cat" data-c="${c.id}">${c.kind === 'bonus' ? '<svg class="ic"><use href="#i-star"/></svg> ' : ''}${E(c.name)}</button>`).join('')}</div>
@@ -1450,8 +1619,10 @@ async function auditView(more){
 /* ═════════ الواجبات (المعلم) ═════════ */
 let A = null;
 const A_ST = {draft: ['مسودة', 'gray'], published: ['منشور', 'green'], closed: ['مغلق', 'slate']};
-async function tAsg(){
-  const r = await api('asg_list'); const main = $('cuMain');
+async function tAsg(){ return tAsgInto(window._cuAsgHost && !$('cuMain') ? window._cuAsgHost : $('cuMain')); }
+async function tAsgInto(main){
+  if(!main) return;
+  const r = await api('asg_list');
   let h = `<button class="cu-btn full" data-act="a_new" style="margin-bottom:12px">＋ واجب جديد</button>`;
   if(!r.rows.length) h += emptyBox('<svg class="ic"><use href="#i-clipboard-list"/></svg>', 'لا توجد واجبات بعد', 'أنشئ واجباً بأسئلة اختيار من متعدد أو صح/خطأ أو مقالية، وانشره لطلاب حلقتك.');
   h += r.rows.map(a => { const s = A_ST[a.status] || ['', 'gray'];
@@ -1477,10 +1648,10 @@ async function aForm(id){
   try {
     await tRoster();
     const own = role() === 'teacher' ? String(_currentUser.halaqa_id) : '';
-    A = {id: id || null, halaqa: own || (T.roster.halaqat[0] ? String(T.roster.halaqat[0].id) : ''), title: '', desc: '', due: '', mode: 'all', stu: new Set(), reveal: true, late: false, qs: [], hasSub: false, status: 'draft'};
+    A = {id: id || null, halaqa: own || (T.roster.halaqat[0] ? String(T.roster.halaqat[0].id) : ''), title: '', desc: '', due: '', mode: 'all', stu: new Set(), reveal: true, late: false, autoPts: false, autoPtsMode: 'fixed', autoPtsFixed: 5, qs: [], hasSub: false, status: 'draft'};
     if(id){ const r = await api('asg_get', {p_id: id}), a = r.assignment;
       Object.assign(A, {halaqa: String(a.halaqa_id), title: a.title, desc: a.description, due: toLocalDT(a.due_at), mode: (a.student_ids || []).length ? 'sel' : 'all', stu: new Set(a.student_ids || []),
-        reveal: !a.settings || a.settings.reveal_answers !== false, late: !!(a.settings && a.settings.allow_late), hasSub: r.has_submissions, status: a.status,
+        reveal: !a.settings || a.settings.reveal_answers !== false, late: !!(a.settings && a.settings.allow_late), autoPts: !!(a.settings && a.settings.auto_pts), autoPtsMode: (a.settings && a.settings.auto_pts_mode) || 'fixed', autoPtsFixed: (a.settings && a.settings.auto_pts_fixed != null) ? Number(a.settings.auto_pts_fixed) : 5, hasSub: r.has_submissions, status: a.status,
         qs: r.questions.map(q => ({qtype: q.qtype, prompt: q.prompt, options: q.qtype === 'mcq' ? q.options.slice() : [], correct: q.qtype === 'text' ? (q.correct || '') : q.correct, points: q.points}))}); }
     else A.qs = [{qtype: 'mcq', prompt: '', options: ['', ''], correct: 0, points: 1}];
   } catch(e){ m.remove(); toast2('❌ ' + e.message); return; }
@@ -1496,7 +1667,20 @@ function aRender(m){
       <label class="cu-lbl">الطلاب المستهدفون</label><div class="cu-row"><label class="cu-row"><input type="radio" name="aMode" value="all" data-act="a_stud" ${A.mode === 'all' ? 'checked' : ''}> كل طلاب الحلقة</label><label class="cu-row"><input type="radio" name="aMode" value="sel" data-act="a_stud" ${A.mode === 'sel' ? 'checked' : ''}> طلاب محددون</label></div>
       <div id="aStuBox" style="display:${A.mode === 'sel' ? 'block' : 'none'}"></div>
       <label class="cu-row" style="margin-top:10px"><input type="checkbox" data-a="reveal" ${A.reveal ? 'checked' : ''}> <span style="font-size:12.5px;font-weight:700">إظهار الإجابات الصحيحة للطالب بعد التسليم</span></label>
-      <label class="cu-row" style="margin-top:6px"><input type="checkbox" data-a="late" ${A.late ? 'checked' : ''}> <span style="font-size:12.5px;font-weight:700">السماح بالتسليم بعد الموعد (يُعلَّم «متأخر»)</span></label></div>
+      <label class="cu-row" style="margin-top:6px"><input type="checkbox" data-a="late" ${A.late ? 'checked' : ''}> <span style="font-size:12.5px;font-weight:700">السماح بالتسليم بعد الموعد (يُعلَّم «متأخر»)</span></label>
+      <div style="margin-top:12px;padding:10px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0">
+        <label class="cu-row"><input type="checkbox" data-a="autoPts" ${A.autoPts ? 'checked' : ''}> <span style="font-size:12.5px;font-weight:800;color:#064e3b">إضافة نقاط تلقائية للمسابقة عند حل الطالب</span></label>
+        <div id="aAutoPtsBox" style="display:${A.autoPts ? 'block' : 'none'};margin-top:8px">
+          <div class="cu-row wrap" style="margin-bottom:8px">
+            <label class="cu-row"><input type="radio" name="aPtsMode" value="score" data-a="autoPtsMode" ${A.autoPtsMode === 'score' ? 'checked' : ''}> <span style="font-size:12px;font-weight:700">إضافة علامة الواجب الفعلية</span></label>
+            <label class="cu-row"><input type="radio" name="aPtsMode" value="fixed" data-a="autoPtsMode" ${A.autoPtsMode !== 'score' ? 'checked' : ''}> <span style="font-size:12px;font-weight:700">إضافة نقاط ثابتة أحددها أنا</span></label>
+          </div>
+          <div id="aFixedWrap" style="display:${A.autoPtsMode !== 'score' ? 'block' : 'none'}">
+            <label class="cu-lbl" style="margin-top:0">عدد النقاط الثابتة المضافة تلقائياً</label>
+            <input class="cu-in" type="number" min="0.5" step="0.5" data-a="autoPtsFixed" value="${A.autoPtsFixed}" style="max-width:120px;text-align:center;font-weight:800">
+          </div>
+        </div>
+      </div></div>
     <div class="cu-card"><div class="cu-h">الأسئلة</div>${A.hasSub ? '<div class="cu-warn">وصلت إجابات لهذا الواجب — لا يمكن تغيير الأسئلة، ويمكنك تعديل العنوان والموعد والإعدادات فقط.</div>' : ''}<div id="aQs"></div>
       ${A.hasSub ? '' : `<div class="cu-row wrap" style="margin-top:8px"><button class="cu-btn sec sm" data-act="a_q" data-t="mcq">＋ اختيار من متعدد</button><button class="cu-btn sec sm" data-act="a_q" data-t="truefalse">＋ صح / خطأ</button><button class="cu-btn sec sm" data-act="a_q" data-t="text">＋ سؤال مقالي</button><button type="button" class="cu-btn sm" data-act="a_import" style="background:#0f766e"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> استيراد سريع للأسئلة</button></div>`}</div>
     <div id="aErr" class="cu-err" style="display:none"></div>
@@ -1656,7 +1840,7 @@ function aQRender(){
 }
 function aInput(e){
   const t = e.target; if(!A) return;
-  if(t.dataset.a){ const k = t.dataset.a; A[k === 'desc' ? 'desc' : k] = t.type === 'checkbox' ? t.checked : t.value; if(k === 'halaqa'){ A.stu = new Set(); aStu(); } }
+  if(t.dataset.a){ const k = t.dataset.a; A[k === 'desc' ? 'desc' : k] = t.type === 'checkbox' ? t.checked : t.value; if(k === 'halaqa'){ A.stu = new Set(); aStu(); } if(k === 'autoPts'){ const bx = $('aAutoPtsBox'); if(bx) bx.style.display = A.autoPts ? 'block' : 'none'; } if(k === 'autoPtsMode'){ const fw = $('aFixedWrap'); if(fw) fw.style.display = A.autoPtsMode !== 'score' ? 'block' : 'none'; } }
   else if(t.dataset.as){ t.checked ? A.stu.add(t.dataset.as) : A.stu.delete(t.dataset.as); }
   else if(t.name === 'aMode'){ A.mode = t.value; const b = $('aStuBox'); if(b) b.style.display = t.value === 'sel' ? 'block' : 'none'; }
   else if(t.dataset.qp != null) A.qs[Number(t.dataset.qp)].prompt = t.value;
@@ -1686,7 +1870,7 @@ async function aSave(m, publish){
     }
   }
   const payload = {id: A.id || undefined, halaqa_id: A.halaqa, title: A.title.trim(), description: (A.desc || '').trim(), due_at: A.due ? new Date(A.due).toISOString() : null,
-    student_ids: A.mode === 'sel' ? [...A.stu] : [], settings: {reveal_answers: !!A.reveal, allow_late: !!A.late}};
+    student_ids: A.mode === 'sel' ? [...A.stu] : [], settings: {reveal_answers: !!A.reveal, allow_late: !!A.late, auto_pts: !!A.autoPts, auto_pts_mode: A.autoPtsMode || 'fixed', auto_pts_fixed: Number(A.autoPtsFixed) || 5}};
   if(!A.hasSub) payload.questions = qs;
   m.querySelectorAll('[data-act="a_save"],[data-act="a_pub"]').forEach(b => b.disabled = true);
   try {
@@ -2278,19 +2462,19 @@ function repStudentHtml(d){
 async function tRepRender(){
   const main = $('cuMain'); if(!main || T.tab !== 'rep' || !T.rep) return; const r = T.rep, c = r.competition, m = T.repMode;
   const modes = [['all', '<svg class="ic"><use href="#i-users"/></svg> كل الطلاب'], ['student', '<svg class="ic"><use href="#i-user"/></svg> طالب محدد'], ['week', '<svg class="ic"><use href="#i-calendar"/></svg> أسبوع'], ['top', '<svg class="ic"><use href="#i-sparkles"/></svg> المتميزون']];
-  let h = `<div class="cu-chips" style="margin:0 0 10px">${modes.map(x => `<button class="cu-pill ${m === x[0] ? 'on' : ''}" data-act="r_mode" data-m="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+  let h = `<div class="cu-toolbar"><div class="cu-seg-row">${modes.map(x => `<button class="${m === x[0] ? 'on' : ''}" data-act="r_mode" data-m="${x[0]}">${x[1]}</button>`).join('')}</div></div>`;
   if(!r.students.length){ main.innerHTML = h + emptyBox('<svg class="ic"><use href="#i-trending-up"/></svg>', 'لا توجد بيانات للتقرير'); return; }
   if(m === 'student'){
     h += `<select class="cu-sel" id="rSel" style="margin-bottom:10px">${r.students.map(s => `<option value="${E(s.student_id)}" ${s.student_id === T.repSid ? 'selected' : ''}>${E(s.name)}</option>`).join('')}</select><div id="rBody">${skel(2)}</div>`;
     main.innerHTML = h;
     try { if(!T.repStu || T.repStu.student_id !== T.repSid) T.repStu = await api('comp_student_detail', {p_comp: T.cid, p_student: T.repSid});
-      $('rBody').innerHTML = `<div class="cu-row wrap" style="margin-bottom:10px"><button class="cu-btn sm" data-act="r_print"><svg class="ic"><use href="#i-printer"/></svg> طباعة / PDF</button><button class="cu-btn sec sm" data-act="r_csv"><svg class="ic"><use href="#i-upload"/></svg> تصدير Excel</button></div><div class="cu-card">${repStudentHtml(T.repStu)}</div>`;
+      $('rBody').innerHTML = `<div class="cu-act-row" style="margin-bottom:8px"><button class="cu-btn sm" data-act="r_print"><svg class="ic"><use href="#i-printer"/></svg> طباعة / PDF</button><button class="cu-btn sec sm" data-act="r_csv"><svg class="ic"><use href="#i-upload"/></svg> تصدير Excel</button></div><button class="cu-btn full sm" style="margin-bottom:10px;background:linear-gradient(135deg,#0f172a,#1e293b)" data-act="r_cert">إصدار شهادة تقدير لهذا الطالب</button><div class="cu-card">${repStudentHtml(T.repStu)}</div>`;
     } catch(e){ $('rBody').innerHTML = errBox(e.message); }
     return;
   }
   const d = repData(m);
   if(m === 'week') h += `<select class="cu-sel" id="rWeek" style="margin-bottom:10px">${Array.from({length: c.weeks_total}, (_, i) => `<option value="${i + 1}" ${T.repWeek === i + 1 ? 'selected' : ''}>الأسبوع ${AD(i + 1)}</option>`).join('')}</select>`;
-  h += `<div class="cu-row wrap" style="margin-bottom:10px"><button class="cu-btn sm" data-act="r_print"><svg class="ic"><use href="#i-printer"/></svg> طباعة / PDF</button><button class="cu-btn sec sm" data-act="r_csv"><svg class="ic"><use href="#i-upload"/></svg> تصدير Excel</button></div><div class="cu-card"><div class="cu-h">${E(d.title)}</div>${tblHtml(d.head, d.rows.map(row => row.map(x => typeof x === 'number' ? NF(x) : x)))}</div>`;
+  h += `<div class="cu-act-row" style="margin-bottom:10px"><button class="cu-btn sm" data-act="r_print"><svg class="ic"><use href="#i-printer"/></svg> طباعة / PDF</button><button class="cu-btn sec sm" data-act="r_csv"><svg class="ic"><use href="#i-upload"/></svg> تصدير Excel</button></div><div class="cu-card"><div class="cu-h"><span class="dot"></span>${E(d.title)}</div>${tblHtml(d.head, d.rows.map(row => row.map(x => typeof x === 'number' ? NF(x) : x)))}</div>`;
   if(m === 'week'){ const w = (r.weeks || []).find(x => x.week === T.repWeek); h += `<div class="cu-mut">${w ? 'إجمالي نقاط الأسبوع: ' + NF(w.total) + ' · متوسط الطالب: ' + NF(w.average) : 'لا توجد نقاط في هذا الأسبوع.'}</div>`; }
   if(m === 'top'){
     h += `<div class="cu-card"><div class="cu-h"><svg class="ic"><use href="#i-trending-up"/></svg> الأكثر تطوراً (الأسبوع الأخير مقابل السابق)</div>${(d.improved || []).length ? d.improved.map((x, i) => `<div class="cu-ent"><span>${AD(i + 1)}. ${E(x.name)}</span><b class="cu-delta up">+${NF(x.improvement)}</b></div>`).join('') : '<div class="cu-mut">يظهر بعد اكتمال تقييم أسبوعين على الأقل.</div>'}</div>`;
@@ -2386,5 +2570,308 @@ window._onPushOpen = function(p, attempt){
     }
   } catch(_){}
 };
+
+
+/* ═══════════════════════════════════════════════════════════════════════
+   v2.6.0: تفصيل أيام الأسبوع، الأقل نقاطاً، بطاقة المنصة، استوديو الشهادات
+═══════════════════════════════════════════════════════════════════════ */
+async function gWeekDetail(sid, cid){
+  const G = T.G;
+  const row = (G.data && G.data.rows || []).find(r => r.student_id === sid);
+  const cat = gCat(cid);
+  if(!row || !cat) return;
+  const m = modal(`<div class="cu-row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">تفصيل الأسبوع</h3><button class="cu-btn sec sm" onclick="this.closest('.cu-modal').remove()">✕</button></div>${skel(2)}`);
+  try {
+    const d = await api('comp_student_detail', {p_comp: T.cid, p_student: sid});
+    const wk = Number((G.data && G.data.week) || 1);
+    const entries = (d.entries || []).filter(e => !e.voided && Number(e.week) === wk && (e.category === cat.name || String(e.category_id) === String(cid)));
+    const total = entries.reduce((a, x) => a + Number(x.points || 0), 0);
+    const wMax = Number(cat.weekly_max || 0);
+    const rem = Math.max(0, wMax - total);
+    m.querySelector('.cu-sheet').innerHTML = `
+      <div class="cu-row" style="justify-content:space-between;margin-bottom:8px">
+        <h3 style="margin:0">${E(row.name)}</h3>
+        <button class="cu-btn sec sm" onclick="this.closest('.cu-modal').remove()">✕</button>
+      </div>
+      <div class="cu-mut" style="margin-bottom:10px">المجال: <b>${E(cat.name)}</b> · الأسبوع ${AD(wk)}</div>
+      <div class="cu-sum-bar" style="margin-top:0;margin-bottom:12px;border-top:0;padding-top:0">
+        <div class="cu-sum-item"><b>${NF(total)}</b><span>المحسوب</span></div>
+        <div class="cu-sum-item"><b>${NF(wMax)}</b><span>الحد الأسبوعي</span></div>
+        <div class="cu-sum-item"><b style="color:${rem > 0 ? '#0e9f6e' : '#64748b'}">${NF(rem)}</b><span>المتبقي</span></div>
+      </div>
+      <div class="cu-card" style="padding:10px">
+        ${entries.length ? entries.map(e => `<div class="cu-ent"><div><b>${DAYN(e.date)} · ${fmtD(e.date)}</b><div class="cu-mut">${E(e.reason || (e.type === 'eval' ? 'تقييم يومي' : 'تعديل نقاط'))}</div></div><div class="pt ${e.points < 0 ? 'neg' : 'pos'}">${SG(e.points)}</div></div>`).join('') : '<div class="cu-mut" style="text-align:center;padding:14px">لا توجد نقاط مسجّلة لهذا المجال خلال هذا الأسبوع.</div>'}
+      </div>`;
+  } catch(e){
+    m.querySelector('.cu-sheet').innerHTML = `<div class="cu-err">${E(e.message || 'تعذّر جلب التفصيل')}</div>`;
+  }
+}
+
+async function pSelectLowest(){
+  if(!T.pts || !T.pts.rows.length) return;
+  let scoreMap = {};
+  try {
+    const lb = T.lb || await api('comp_leaderboard', {p_comp: T.cid});
+    (lb.rows || []).forEach(r => { scoreMap[r.student_id] = Number(r.total || 0); });
+  } catch(e){}
+  const sorted = [...T.pts.rows].sort((a, b) => (scoreMap[a.student_id] || 0) - (scoreMap[b.student_id] || 0));
+  T.P.sids = new Set(sorted.slice(0, 5).map(r => r.student_id));
+  pStuList(); pSum();
+  toast2('تم تحديد أقل ٥ طلاب نقاطاً لتشجيعهم');
+}
+
+function loadImgSafe(src){
+  return new Promise(res => {
+    const im = new Image();
+    im.crossOrigin = 'anonymous';
+    im.onload = () => res(im);
+    im.onerror = () => res(null);
+    im.src = src;
+  });
+}
+
+async function shareOrDownloadCanvas(canvas, filename, title){
+  try {
+    const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+    if(!blob) throw new Error('no blob');
+    const file = new File([blob], filename, {type: 'image/png'});
+    if(navigator.canShare && navigator.canShare({files: [file]})){
+      await navigator.share({files: [file], title: title || 'مركز الرضوان'});
+      return;
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    toast2('تم حفظ الصورة على جهازك');
+  } catch(e){
+    if(e && e.name === 'AbortError') return;
+    toast2('تعذّر مشاركة الصورة، حاول التحميل مباشرة');
+  }
+}
+
+async function sharePodiumCard(){
+  const p = T._lastPod;
+  if(!p || !p.winners || !p.winners.length){ toast2('لا توجد نتائج لعرضها في المنصة'); return; }
+  toast2('جارٍ تجهيز بطاقة التكريم...');
+  const cv = document.createElement('canvas');
+  cv.width = 895; cv.height = 1120;
+  const ctx = cv.getContext('2d');
+  const bg = await loadImgSafe('assets/podium-bg.jpg');
+  if(bg) ctx.drawImage(bg, 0, 0, cv.width, cv.height);
+  else { const g = ctx.createLinearGradient(0, 0, 0, cv.height); g.addColorStop(0, '#064e3b'); g.addColorStop(1, '#047857'); ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, cv.height); }
+  ctx.direction = 'rtl'; ctx.textAlign = 'center';
+  ctx.fillStyle = '#fde68a'; ctx.font = 'bold 34px Amiri, Cairo, sans-serif';
+  ctx.fillText('مركز الرضوان لتعليم القرآن الكريم', 447, 150);
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 52px Amiri, Cairo, sans-serif';
+  ctx.fillText(p.title, 447, 232);
+  ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.font = 'bold 28px Cairo, Tajawal, sans-serif';
+  ctx.fillText(p.compName || '', 447, 286);
+
+  const w1 = p.winners.find(x => x.rank === 1);
+  const w2 = p.winners.find(x => x.rank === 2);
+  const w3 = p.winners.find(x => x.rank === 3);
+  const slots = [
+    {w: w2, x: 185, y: 520, h: 260, lbl: 'المركز الثاني', col: '#e2e8f0'},
+    {w: w1, x: 447, y: 420, h: 360, lbl: 'المركز الأول', col: '#fde047'},
+    {w: w3, x: 709, y: 560, h: 220, lbl: 'المركز الثالث', col: '#fdba74'},
+  ];
+  slots.forEach(s => {
+    if(!s.w) return;
+    ctx.fillStyle = 'rgba(255,255,255,.16)';
+    ctx.strokeStyle = s.col; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(s.x - 110, s.y, 220, s.h, 22); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = s.col; ctx.font = 'bold 28px Cairo, sans-serif';
+    ctx.fillText(s.lbl, s.x, s.y + 52);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 27px Cairo, sans-serif';
+    const nm = String(s.w.name || '').slice(0, 22);
+    ctx.fillText(nm, s.x, s.y + 115);
+    ctx.fillStyle = '#fde68a'; ctx.font = 'bold 40px Cairo, sans-serif';
+    ctx.fillText(NF(s.w.total) + ' نقطة', s.x, s.y + 178);
+  });
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = 'bold 22px Amiri, Cairo, sans-serif';
+  ctx.fillText('«خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ»', 447, 990);
+  await shareOrDownloadCanvas(cv, 'podium-alridwan.png', p.title);
+}
+
+const CERT_TPLS = {
+  comp: {
+    label: 'شهادة مسابقة',
+    bg: 'assets/cert-emerald.jpg',
+    title: 'شهادة تقدير وتفوق',
+    subtitle: 'يسرّ مركز الرضوان لتعليم القرآن الكريم أن يمنح الطالب:',
+    body: 'تقديراً لتميزه واجتهاده وحصوله على مركز متقدم في مسابقة دوري فرسان القرآن.',
+    motto: 'نسأل الله له التوفيق والسداد وجعله من أهل القرآن وخاصته',
+    tCol: '#064e3b', nCol: '#b45309', aCol: '#0e9f6e'
+  },
+  juz: {
+    label: 'إتمام حفظ جزء',
+    bg: 'assets/cert-gold.jpg',
+    title: 'شهادة إتمام حفظ',
+    subtitle: 'يهنّئ مركز الرضوان لتعليم القرآن الكريم الطالب المتميز:',
+    body: 'بمناسبة إتمامه حفظ جزء من كتاب الله تعالى بإتقان ومثابرة مباركة.',
+    motto: '«يُقَالُ لِصَاحِبِ الْقُرْآنِ: اقْرَأْ وَارْتَقِ وَرَتِّلْ»',
+    tCol: '#78350f', nCol: '#064e3b', aCol: '#b45309'
+  },
+  excel: {
+    label: 'شهادة تميز',
+    bg: 'assets/cert-royal.jpg',
+    title: 'شهادة تميز وإبداع',
+    subtitle: 'يتقدّم مركز الرضوان لتعليم القرآن الكريم بأسمى آيات التقدير للطالب:',
+    body: 'لتميزه في الأخلاق والانتظام والمواظبة وتقدّمه الملموس في الحلقة.',
+    motto: 'بارك الله في جهده ونفع به الإسلام والمسلمين',
+    tCol: '#0f172a', nCol: '#b45309', aCol: '#1e293b'
+  },
+  general: {
+    label: 'شكر وتقدير عامة',
+    bg: 'assets/cert-emerald.jpg',
+    title: 'شهادة شكر وتقدير',
+    subtitle: 'يتقدّم مركز الرضوان لتعليم القرآن الكريم بجزيل الشكر للطالب:',
+    body: 'تقديراً لحسن خلقه ومشاركته الفاعلة وإسهامه الطيب في أنشطة الحلقة.',
+    motto: 'دمت فخراً لوالديك ولمركزك المبارك',
+    tCol: '#064e3b', nCol: '#0f172a', aCol: '#0e9f6e'
+  }
+};
+
+function openCertStudio(opts){
+  const tKey = (opts && opts.type && CERT_TPLS[opts.type]) ? opts.type : 'comp';
+  const tp = CERT_TPLS[tKey];
+  let defaultName = opts && opts.name ? opts.name : '';
+  if(!defaultName && opts && opts.studentId){
+    const r = (T.lb && T.lb.rows || []).find(x => x.student_id === opts.studentId)
+      || (T.rep && T.rep.students || []).find(x => x.student_id === opts.studentId)
+      || (T.roster && T.roster.students || []).find(x => x.id === opts.studentId);
+    if(r) defaultName = r.name || '';
+  }
+  const st = {
+    tpl: tKey, bg: tp.bg, customBg: null, customLogo: null,
+    title: tp.title, subtitle: tp.subtitle,
+    name: defaultName || 'اسم الطالب',
+    body: tp.body,
+    date: fmtD(new Date()),
+    sig: (typeof _currentUser !== 'undefined' && _currentUser && _currentUser.name) ? _currentUser.name : 'إدارة المركز',
+    motto: tp.motto,
+    font: 'Amiri',
+    tCol: tp.tCol, nCol: tp.nCol, aCol: tp.aCol,
+    tY: 225, nY: 420, bY: 530, nSize: 56
+  };
+  const m = modal(`<div class="cu-row" style="justify-content:space-between;margin-bottom:8px">
+      <h3 style="margin:0">استوديو شهادات التقدير</h3>
+      <button class="cu-btn sec sm" onclick="this.closest('.cu-modal').remove()">✕</button>
+    </div>
+    <canvas id="certCv" class="cu-cert-cv" width="1152" height="864"></canvas>
+    <div class="cu-row" style="margin:10px 0">
+      <button type="button" class="cu-btn cu-grow" id="certShareBtn">مشاركة عبر واتساب / حفظ</button>
+      <button type="button" class="cu-btn sec" id="certDlBtn">تحميل PNG</button>
+    </div>
+    <div class="cu-cert-tpl">${Object.entries(CERT_TPLS).map(([k, v]) => `<button type="button" data-ctpl="${k}" class="${k === st.tpl ? 'on' : ''}">${v.label}</button>`).join('')}</div>
+    <div class="cu-card" style="padding:10px">
+      <label class="cu-lbl" style="margin-top:0">اسم الطالب</label><input class="cu-in" data-cf="name" value="${E(st.name)}">
+      <label class="cu-lbl">عنوان الشهادة</label><input class="cu-in" data-cf="title" value="${E(st.title)}">
+      <label class="cu-lbl">المقدمة</label><input class="cu-in" data-cf="subtitle" value="${E(st.subtitle)}">
+      <label class="cu-lbl">نص التقدير / الإنجاز</label><textarea class="cu-ta" data-cf="body" style="min-height:58px">${E(st.body)}</textarea>
+      <div class="cu-grid2">
+        <div><label class="cu-lbl">التاريخ</label><input class="cu-in" data-cf="date" value="${E(st.date)}"></div>
+        <div><label class="cu-lbl">توقيع المعلم / المشرف</label><input class="cu-in" data-cf="sig" value="${E(st.sig)}"></div>
+      </div>
+      <label class="cu-lbl">العبارة السفلية</label><input class="cu-in" data-cf="motto" value="${E(st.motto)}">
+      <div class="cu-grid2">
+        <div><label class="cu-lbl">نوع الخط العربي</label><select class="cu-sel" data-cf="font"><option value="Amiri">أميري (نسخ كلاسيكي)</option><option value="Cairo">كايرو (عصري)</option><option value="Tajawal">تجوال (ناعم)</option></select></div>
+        <div><label class="cu-lbl">حجم اسم الطالب (${st.nSize})</label><input type="range" min="36" max="82" data-cf="nSize" value="${st.nSize}" style="width:100%"></div>
+      </div>
+      <div class="cu-grid2" style="margin-top:6px">
+        <div><label class="cu-lbl">لون العنوان</label><input type="color" data-cf="tCol" value="${st.tCol}" style="width:100%;height:34px;border:0;border-radius:8px"></div>
+        <div><label class="cu-lbl">لون اسم الطالب</label><input type="color" data-cf="nCol" value="${st.nCol}" style="width:100%;height:34px;border:0;border-radius:8px"></div>
+      </div>
+      <div class="cu-grid2" style="margin-top:6px">
+        <div><label class="cu-lbl">ارتفاع العنوان</label><input type="range" min="140" max="320" data-cf="tY" value="${st.tY}" style="width:100%"></div>
+        <div><label class="cu-lbl">ارتفاع الاسم</label><input type="range" min="320" max="520" data-cf="nY" value="${st.nY}" style="width:100%"></div>
+      </div>
+      <div class="cu-grid2" style="margin-top:8px">
+        <label class="cu-btn sec sm" style="text-align:center;cursor:pointer">رفع خلفية مخصصة<input type="file" accept="image/*" id="certBgFile" style="display:none"></label>
+        <label class="cu-btn sec sm" style="text-align:center;cursor:pointer">رفع شعار / صورة<input type="file" accept="image/*" id="certLogoFile" style="display:none"></label>
+      </div>
+    </div>`, {sticky: true});
+
+  const cv = m.querySelector('#certCv');
+  const ctx = cv.getContext('2d');
+  const draw = async () => {
+    const bgImg = st.customBg || await loadImgSafe(st.bg);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    if(bgImg) ctx.drawImage(bgImg, 0, 0, cv.width, cv.height);
+    else { ctx.fillStyle = '#fffdf7'; ctx.fillRect(0, 0, cv.width, cv.height); }
+    ctx.direction = 'rtl'; ctx.textAlign = 'center';
+    if(st.customLogo){
+      const lw = 110, lh = 110;
+      ctx.save(); ctx.drawImage(st.customLogo, (cv.width - lw) / 2, 72, lw, lh); ctx.restore();
+    }
+    ctx.fillStyle = st.tCol;
+    ctx.font = `bold 58px ${st.font}, Amiri, Cairo, sans-serif`;
+    ctx.fillText(st.title || '', cv.width / 2, Number(st.tY));
+
+    ctx.fillStyle = '#334155';
+    ctx.font = `bold 26px ${st.font}, Cairo, sans-serif`;
+    ctx.fillText(st.subtitle || '', cv.width / 2, Number(st.tY) + 74);
+
+    ctx.fillStyle = st.nCol;
+    ctx.font = `bold ${Number(st.nSize)}px ${st.font}, Amiri, Cairo, sans-serif`;
+    ctx.fillText(st.name || '', cv.width / 2, Number(st.nY));
+
+    ctx.fillStyle = '#1e293b';
+    ctx.font = `bold 27px ${st.font}, Cairo, sans-serif`;
+    const words = String(st.body || '').split(/\s+/);
+    let line = '', ly = Number(st.bY);
+    for(const w of words){
+      const test = line ? line + ' ' + w : w;
+      if(ctx.measureText(test).width > 760){ ctx.fillText(line, cv.width / 2, ly); line = w; ly += 42; }
+      else line = test;
+    }
+    if(line) ctx.fillText(line, cv.width / 2, ly);
+
+    ctx.fillStyle = st.aCol;
+    ctx.font = `bold 23px ${st.font}, Amiri, sans-serif`;
+    ctx.fillText(st.motto || '', cv.width / 2, 668);
+
+    ctx.fillStyle = '#334155';
+    ctx.font = `bold 22px Cairo, sans-serif`;
+    ctx.fillText('التاريخ: ' + (st.date || ''), 860, 742);
+    ctx.fillText('إدارة الحلقة: ' + (st.sig || ''), 292, 742);
+  };
+
+  draw();
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+
+  m.querySelectorAll('[data-ctpl]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.ctpl, t = CERT_TPLS[k]; if(!t) return;
+      st.tpl = k; st.bg = t.bg; st.customBg = null; st.title = t.title; st.subtitle = t.subtitle; st.body = t.body; st.motto = t.motto; st.tCol = t.tCol; st.nCol = t.nCol; st.aCol = t.aCol;
+      m.querySelectorAll('[data-ctpl]').forEach(b => b.classList.toggle('on', b.dataset.ctpl === k));
+      ['title','subtitle','body','motto','tCol','nCol'].forEach(f => { const inp = m.querySelector(`[data-cf="${f}"]`); if(inp) inp.value = st[f]; });
+      draw();
+    });
+  });
+  m.querySelectorAll('[data-cf]').forEach(inp => {
+    inp.addEventListener('input', () => { st[inp.dataset.cf] = inp.value; draw(); });
+    inp.addEventListener('change', () => { st[inp.dataset.cf] = inp.value; draw(); });
+  });
+  const readFileImg = (file, cb) => {
+    if(!file) return;
+    const fr = new FileReader();
+    fr.onload = async () => { const im = await loadImgSafe(fr.result); if(im) cb(im); };
+    fr.readAsDataURL(file);
+  };
+  m.querySelector('#certBgFile').addEventListener('change', ev => readFileImg(ev.target.files[0], im => { st.customBg = im; draw(); }));
+  m.querySelector('#certLogoFile').addEventListener('change', ev => readFileImg(ev.target.files[0], im => { st.customLogo = im; draw(); }));
+  m.querySelector('#certShareBtn').addEventListener('click', () => shareOrDownloadCanvas(cv, 'certificate-' + (st.name || 'student') + '.png', st.title));
+  m.querySelector('#certDlBtn').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = cv.toDataURL('image/png');
+    a.download = 'certificate-' + (st.name || 'student') + '.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast2('تم تحميل الشهادة كصورة PNG');
+  });
+}
 
 })();

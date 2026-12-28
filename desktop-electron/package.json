@@ -1,6 +1,6 @@
 {
   "name": "markaz-alkitab-desktop",
-  "version": "2.5.34",
+  "version": "2.6.0",
   "description": "نظام مركز الكتاب للتحفيظ - نسخة الكمبيوتر الشاملة (Windows 7/8/10/11)",
   "main": "main.js",
   "scripts": {
