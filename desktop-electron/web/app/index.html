@@ -1009,6 +1009,38 @@ input[type=date]{min-width:0;max-width:100%}
 .sp-sec-title .ic{color:var(--sp-accent2)}
 .sp-sec-dot{width:4px;height:16px;border-radius:99px;display:inline-block;flex-shrink:0}
 
+/* ── v2.6.2: تحديث بوابة الطلاب (شريط سفلي مثل المعلم + بانر زخرفي + خلفية إسلامية) ── */
+.sp-hdr{background:linear-gradient(150deg,rgba(6,78,59,.92),rgba(4,120,87,.86)),url("assets/student-hero-bg.jpg") center/cover no-repeat !important;padding-bottom:14px !important}
+.sp-tabs{
+  position:fixed !important;left:0 !important;right:0 !important;bottom:0 !important;
+  margin:0 !important;padding:6px 8px calc(8px + var(--safe-b, 0px)) !important;
+  background:#ffffff !important;border-top:1px solid #e2e8f0 !important;
+  border-radius:20px 20px 0 0 !important;
+  box-shadow:0 -6px 24px rgba(15,23,42,.10) !important;
+  z-index:650 !important;display:flex !important;gap:4px !important;
+}
+#studentPortal[data-dark="1"] .sp-tabs{background:#141c2e !important;border-top-color:#24304a !important}
+.sp-tabs .sp-tab{
+  position:relative !important;flex:1 !important;padding:7px 4px 6px !important;
+  border-bottom:0 !important;border-radius:14px !important;
+  color:#64748b !important;font-size:11px !important;font-weight:700 !important;
+  transition:background .18s ease,color .18s ease,transform .12s ease !important;
+}
+.sp-tabs .sp-tab.on{background:#dcfce7 !important;color:#065f46 !important;font-weight:800 !important}
+#studentPortal[data-dark="1"] .sp-tabs .sp-tab.on{background:rgba(16,185,129,.2) !important;color:#86efac !important}
+.sp-tabs .sp-tab:active{transform:scale(.95)}
+.sp-tabs .sp-tab .cu-reddot{position:absolute !important;top:2px !important;left:calc(50% - 22px) !important;min-width:17px !important;height:17px !important;font-size:9.5px !important;padding:0 4px !important;margin:0 !important;display:flex !important;align-items:center !important;justify-content:center !important;border-radius:99px !important;background:#ef4444 !important;color:#fff !important;box-shadow:0 0 0 2px #fff !important;line-height:1 !important}
+.sp-body{
+  padding-bottom:calc(88px + var(--safe-b, 0px)) !important;
+  position:relative !important;
+  background-color:var(--sp-bg) !important;
+  background-image:linear-gradient(rgba(241,245,249,.62),rgba(241,245,249,.62)),url("assets/islamic-bg.jpg") !important;
+  background-repeat:repeat !important;background-size:320px 320px !important;
+}
+#studentPortal[data-dark="1"] .sp-body{background-image:none !important}
+.sp-surah{font-size:9.2px !important;line-height:1.25 !important}
+
+
 .sp-dq-card{background:linear-gradient(150deg,#064e3b,#047857);border-radius:var(--r3);padding:18px;margin-bottom:16px;box-shadow:0 8px 22px rgba(4,120,87,.25);position:relative;overflow:hidden}
 .sp-dq-card::before{content:'';position:absolute;top:-40px;left:-40px;width:160px;height:160px;background:rgba(255,255,255,.07);border-radius:50%;pointer-events:none}
 .sp-dq-label{font-size:11px;font-weight:600;color:rgba(255,255,255,.7);margin-bottom:8px;display:flex;align-items:center;gap:6px}
@@ -2507,7 +2539,7 @@ const _supa = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSe
    كل العمليات الحساسة على الحسابات تمر عبر دوال Supabase (RPC)
    فلا تُقرأ كلمات المرور ولا الـ hash في المتصفح إطلاقاً.
 ════════════════════════════════════════════════ */
-const APP_VERSION = '2.6.0';
+const APP_VERSION = '2.6.2';
 const APP_BUILD   = '2026-11-26';
 
 let _authToken = null;          /* رمز الجلسة (يصدره السيرفر عند الدخول) */
@@ -4240,7 +4272,7 @@ window._onMasoolStorageResult = function(jsonStr){
 async function loadMasoolStorage(){
   const box = document.getElementById('masoolStorageBody');
   if(!box) return;
-  box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)"><svg class="ic"><use href="#i-hourglass"/></svg> جارٍ فحص المساحة (2.6.0)...</div>';
+  box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)"><svg class="ic"><use href="#i-hourglass"/></svg> جارٍ فحص المساحة (2.6.2)...</div>';
   if(window._masoolStorageTimer) clearTimeout(window._masoolStorageTimer);
   window._masoolStorageTimer = setTimeout(() => {
     const b = document.getElementById('masoolStorageBody');
@@ -5221,7 +5253,7 @@ function _spBuildDayTimelineItem(group){
       ? ` (${r.from || r.from_verse}–${r.to || r.to_verse})` : '';
     const tc = typeColors[r.type] || { bg: 'rgba(100,116,139,.12)', fg: '#334155' };
     const suraTxt = r.sura && r.sura.length ? r.sura.join('، ') : '';
-    const errTxt = r.errors ? ` · <span style="color:#dc2626;font-weight:700"><svg class="ic"><use href="#i-triangle-alert"/></svg> ${r.errors} أخطاء</span>` : '';
+    const errTxt = r.errors ? ` · <span style="color:#dc2626;font-weight:700"><svg class="ic"><use href="#i-triangle-alert"/></svg> ${r.errors==1?'خطأ واحد':(r.errors==2?'خطآن':(r.errors+' أخطاء'))}</span>` : '';
     if(!isH && !r.type) return '';
     return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:rgba(15,23,42,.03);margin-top:6px">
       <div style="font-size:12.5px;color:var(--sp-ink);line-height:1.5">
@@ -14345,7 +14377,7 @@ window.addEventListener('appinstalled', () => {
   toast('✅ نظام الرضوان — تم التثبيت بنجاح 🎉');
 });
 </script>
-<script src="competition.js?v=2.6.0"></script>
+<script src="competition.js?v=2.6.2"></script>
 <script>
 function _togglePwEye(id, btn){
   var inp = document.getElementById(id);

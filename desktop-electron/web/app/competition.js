@@ -19,7 +19,7 @@ const UID = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const addDays = (s, n) => { const d = new Date(String(s).slice(0, 10) + 'T12:00:00'); d.setDate(d.getDate() + n); return ymd(d); };
-const fmtD = d => { if(!d) return '—'; const p = String(d).slice(0, 10).split('-'); return AD(p[2] + '/' + p[1] + '/' + p[0]); };
+const fmtD = d => { if(!d) return '—'; if(d instanceof Date) d = ymd(d); const p = String(d).slice(0, 10).split('-'); return p.length === 3 ? AD(p[2] + '/' + p[1] + '/' + p[0]) : AD(String(d)); };
 const fmtT = ts => { try { return new Date(ts).toLocaleString('ar-EG', {dateStyle: 'medium', timeStyle: 'short'}); } catch(e){ return ''; } };
 const toast2 = m => { try { toast(m); } catch(e){} };
 const online = () => navigator.onLine !== false;
@@ -279,6 +279,36 @@ const CSS = `
 .cu-cert-tpl button{border:1.5px solid #e2e8f0;background:#fff;border-radius:12px;padding:8px 6px;font:inherit;font-size:11.5px;font-weight:800;color:#334155;cursor:pointer}
 .cu-cert-tpl button.on{border-color:#0e9f6e;background:#ecfdf5;color:#065f46}
 .cu-att-asg-host{padding:2px 0 80px}
+/* ── v2.6.1: منصات تكريم متدرجة + سحب وإفلات الشهادات + قوالب محفوظة ── */
+.cu-studio-tabs{display:flex;gap:4px;background:#e2e8f0;padding:4px;border-radius:12px;margin:8px 0 10px}
+.cu-studio-tabs button{flex:1;border:0;background:transparent;color:#475569;font:inherit;font-size:11.5px;font-weight:800;padding:7px 6px;border-radius:9px;cursor:pointer}
+.cu-studio-tabs button.on{background:#0f172a;color:#fff;box-shadow:0 2px 6px rgba(15,23,42,.18)}
+.cu-color-row{display:flex;gap:6px;align-items:center}
+.cu-color-row input[type="color"]{flex:1;height:36px;border:1px solid #cbd5e1;border-radius:9px;padding:2px;background:#fff;cursor:pointer}
+.cu-rst-btn{border:1px solid #cbd5e1;background:#f8fafc;color:#334155;border-radius:9px;height:36px;padding:0 10px;font:inherit;font-size:13px;font-weight:900;cursor:pointer}
+.cu-rst-btn:active{background:#e2e8f0}
+.cu-drag-badge{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;color:#065f46;background:#dcfce7;border-radius:99px;padding:3px 9px;margin-bottom:6px}
+.cu-cert-cv.draggable{touch-action:none;cursor:grab}
+.cu-cert-cv.draggable:active{cursor:grabbing}
+.cu-saved-tpl{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:6px 8px;margin-top:6px}
+.cu-saved-tpl button.load{flex:1;text-align:right;border:0;background:none;font:inherit;font-size:12px;font-weight:800;color:#0f172a;cursor:pointer}
+.cu-pod-wrap .cu-podium{align-items:flex-end;gap:8px;padding-top:10px}
+.cu-pod-wrap .cu-pod{border-radius:16px 16px 8px 8px;padding:12px 6px 10px}
+.cu-pod-wrap .cu-pod.p1{min-height:132px}
+.cu-pod-wrap .cu-pod.p2{min-height:106px}
+.cu-pod-wrap .cu-pod.p3{min-height:92px}
+/* ── v2.6.2: أوسمة إسلامية فاخرة + إبراز الأسبوع الحالي والمكافآت ── */
+.cu-bdg{border:1px solid var(--bd);background:#f8fafc;transition:transform .15s ease}
+.cu-bdg.on{background:linear-gradient(180deg,#fffbeb,#fef3c7);border-color:#fde68a;color:#78350f}
+.cu-bdg-img{width:54px;height:54px;border-radius:99px;object-fit:cover;margin:0 auto 5px;display:block;box-shadow:0 3px 10px rgba(15,23,42,.12);transition:filter .2s ease}
+.cu-bdg:not(.on) .cu-bdg-img{filter:grayscale(80%);opacity:.58}
+.cu-bdg-bar{height:4px;border-radius:99px;background:#e2e8f0;margin-top:5px;overflow:hidden}
+.cu-bdg-bar i{display:block;height:100%;border-radius:99px;background:#0e9f6e}
+.cu-bdg.on .cu-bdg-bar i{background:#d97706}
+.cu-wk.cur{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:8px 10px;margin:6px -4px}
+.cu-bonus-tag{display:inline-block;font-size:9.5px;font-weight:900;background:#fef3c7;color:#92400e;border-radius:99px;padding:1px 6px;margin-right:4px}
+
+
 
 
 @media print{body.cu-printing>*:not(#cuPrintArea){display:none!important}#cuPrintArea{display:block!important;direction:rtl;font-family:inherit;color:#000;background:#fff;padding:12px}
@@ -539,12 +569,25 @@ function sRenderComp(){
   const ew = det.elapsed_weeks;
   h += `<div class="cu-card"><div class="cu-h"><span class="dot"></span>تقدمي الأسبوعي</div>${(det.weeks || []).map(w => {
     const cur = w.week === ew && c.state === 'running';
-    const pct = w.max > 0 ? Math.round(100 * w.points / w.max) : 0;
-    return `<div class="cu-wk ${cur ? 'cur' : ''}"><div class="t"><span>الأسبوع ${AD(w.week)}${cur ? ' · الحالي' : ''} <span class="cu-mut">(${fmtD(w.start)} – ${fmtD(w.end)})</span></span><span>${NF(w.points)} / ${NF(w.max)}</span></div>${bar(pct)}</div>`;
+    const pct = w.max > 0 ? Math.min(100, Math.round(100 * w.points / w.max)) : 0;
+    const extra = (w.max > 0 && w.points > w.max) ? (w.points - w.max) : 0;
+    return `<div class="cu-wk ${cur ? 'cur' : ''}"><div class="t"><span>الأسبوع ${AD(w.week)}${cur ? ' · الحالي' : ''} <span class="cu-mut">(${fmtD(w.start)} – ${fmtD(w.end)})</span></span><span>${extra > 0 ? `<span class="cu-bonus-tag">+${NF(extra)} مكافأة ⭐</span>` : ''}${NF(w.points)} / ${NF(w.max)}</span></div>${bar(pct)}</div>`;
   }).join('')}<div class="cu-mut" style="margin-top:6px">المجموع الكلي: <b>${NF(det.total)}</b> نقطة</div></div>`;
 
   /* الشارات */
-  if((det.badges || []).length) h += `<div class="cu-card"><div class="cu-h"><span class="dot"></span>شارات المسابقة</div><div class="cu-badges">${det.badges.map(b => `<div class="cu-bdg ${b.earned ? 'on' : ''}"><div class="i">${b.icon}</div><div class="n">${E(b.name)}</div><div class="pr">${b.earned ? '<svg class="ic"><use href="#i-circle-check"/></svg> حصلت عليها' : AD(b.progress) + '٪'}</div></div>`).join('')}</div><div class="cu-mut" style="margin-top:8px">تُمنح الشارة عند بلوغ ٨٠٪ من نقاط مجالها خلال الأسابيع المنقضية.</div></div>`;
+  const badgeImgOf = nm => {
+    const t = String(nm || '');
+    if(t.includes('الحفظ')) return 'assets/badge-hifz.jpg';
+    if(t.includes('الإتقان')) return 'assets/badge-mastery.jpg';
+    if(t.includes('المراجعة')) return 'assets/badge-review.jpg';
+    if(t.includes('الانضباط')) return 'assets/badge-discipline.jpg';
+    if(t.includes('الخلق')) return 'assets/badge-manners.jpg';
+    return 'assets/badge-effort.jpg';
+  };
+  if((det.badges || []).length) h += `<div class="cu-card"><div class="cu-h"><span class="dot"></span>شارات المسابقة</div><div class="cu-badges">${det.badges.map(b => {
+    const pr = Math.max(0, Math.min(100, Number(b.progress || 0)));
+    return `<div class="cu-bdg ${b.earned ? 'on' : ''}"><img class="cu-bdg-img" src="${badgeImgOf(b.name)}" alt="${E(b.name)}" loading="lazy"><div class="n">${E(b.name)}</div><div class="pr">${b.earned ? '✓ مكتملة' : AD(pr) + '٪'}</div><div class="cu-bdg-bar"><i style="width:${b.earned ? 100 : pr}%"></i></div></div>`;
+  }).join('')}</div><div class="cu-mut" style="margin-top:8px">تُمنح الشارة عند بلوغ ٨٠٪ من نقاط مجالها خلال الأسابيع المنقضية.</div></div>`;
 
   /* تحفيز */
   h += `<div class="cu-msg">${E(MOTIV[(dayOfYear() + (det.student_id ? String(det.student_id).length : 0)) % MOTIV.length])}</div>
@@ -984,6 +1027,8 @@ function fCats(){
   const box = $('fCats'); if(!box) return;
   const wd = Math.max(1, Math.min(14, Number(F.settings.weekly_days) || 6));
   const core = F.cats.filter(c => c.kind === 'core' && c.is_active).reduce((a, c) => a + Number(c.weekly_max_points || 0), 0);
+  const _capMismatch = F.cats.filter(c => c.kind === 'core' && c.is_active && Number(c.daily_max_points) > 0 && Math.round(Number(c.daily_max_points) * wd * 100) / 100 > Number(c.weekly_max_points || 0));
+  const _capWarn = _capMismatch.length ? `<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);color:#92400e;font-size:12px;line-height:1.6">تنبيه: في ${_capMismatch.length === 1 ? `مجال <b>${esc(_capMismatch[0].name || 'بدون اسم')}</b>` : `<b>${AD(_capMismatch.length)} مجالات</b>`} حاصل (اليومي × ${AD(wd)}) أكبر من الحد الأسبوعي. سيبقى الطالب مسقوفاً بالحد الأسبوعي ما لم تضغط <b>حساب الأسبوعي = اليومي × ${AD(wd)}</b>.</div>` : '';
   const wdaysHtml = `<div class="cu-wdays-box">
     <div class="cu-wdays-top"><b>أيام التحفيظ في الأسبوع</b><span class="cu-mut" style="margin:0">الافتراضي: <b>٦ أيام</b> (السبت – الخميس)</span></div>
     <div class="cu-chips" style="margin-top:0;align-items:center">
@@ -999,6 +1044,7 @@ function fCats(){
       <div class="cu-sum-item"><b>${NF(Math.round((core / wd) * 100) / 100)}</b><span>اليومي (÷ ${AD(wd)})</span></div>
       <div class="cu-sum-item"><b>${NF(core * Math.max(1, Math.ceil((Math.round((new Date(F.end) - new Date(F.start)) / 864e5) + 1) / 7) || 1))}</b><span>إجمالي المسابقة</span></div>
     </div>
+    ${_capWarn}
     <div class="cu-mut" style="margin-top:6px;font-size:10.5px">إذا تركت الحد اليومي فارغاً يُحسب تلقائياً = الأسبوعي ÷ ${AD(wd)}. يمكنك أيضاً كتابة حد يومي مخصص لكل مجال.</div>
   </div>`;
   box.innerHTML = wdaysHtml + F.cats.map((c, i) => {
@@ -1133,11 +1179,16 @@ function tBoardRender(){
   const levels = [...new Set(rows.map(r => r.level).filter(Boolean))], hqs = [...new Set(rows.map(r => String(r.halaqa_id)))];
   let list = rows; if(T.bLvl) list = list.filter(r => r.level === T.bLvl); if(T.bHq) list = list.filter(r => String(r.halaqa_id) === T.bHq);
   const podMode = T.podMode || 'all';
-  const podWk = Number(T.podWk || lb.elapsed_weeks || 1);
+  const getWkScore = (r, w) => { if(!r || !r.weeks) return 0; const v = r.weeks[w] != null ? r.weeks[w] : r.weeks[String(w)]; return Number(v || 0); };
+  let bestWk = Number(lb.elapsed_weeks || 1);
+  for(let w = Number(lb.weeks_total || 1); w >= 1; w--){
+    if(rows.some(r => getWkScore(r, w) > 0)){ bestWk = w; break; }
+  }
+  const podWk = Number(T.podWk || bestWk || 1);
   const podRows = podMode === 'week'
-    ? rows.map(r => ({...r, _score: Number((r.weeks && r.weeks[podWk]) || 0)})).sort((a, b) => b._score - a._score).slice(0, 3).map((x, i) => ({...x, rank: i + 1, total: x._score}))
+    ? rows.map(r => ({...r, _score: getWkScore(r, podWk)})).sort((a, b) => b._score - a._score).slice(0, 3).map((x, i) => ({...x, rank: i + 1, total: x._score}))
     : rows.slice(0, 3).map(x => ({...x, _score: Number(x.total || 0)}));
-  T._lastPod = {mode: podMode, week: podWk, title: podMode === 'week' ? 'منصة تكريم الأسبوع ' + AD(podWk) : 'منصة التكريم الكاملة للمسابقة', compName: c.name, winners: podRows};
+  T._lastPod = {mode: podMode, week: podWk, weeksTotal: Number(lb.weeks_total || 1), compName: c.name, winners: podRows, allRows: rows};
   const order = [podRows[1], podRows[0], podRows[2]].filter(Boolean);
   let h = `<div class="cu-grid2" style="margin-bottom:12px"><div class="cu-stat"><b>${AD(lb.participants)}</b><span>المشاركون</span></div><div class="cu-stat"><b>${AD(lb.elapsed_weeks)}/${AD(lb.weeks_total)}</b><span>الأسبوع</span></div>
     <div class="cu-stat"><b>${c.state === 'running' ? AD(c.days_left) : '—'}</b><span>أيام متبقية</span></div><div class="cu-stat"><b style="font-size:15px">${rows[0] && rows[0].total > 0 ? E(rows[0].name) : '—'}</b><span>المتصدر</span></div></div>`;
@@ -1148,10 +1199,10 @@ function tBoardRender(){
         <button type="button" class="${podMode === 'all' ? 'on' : ''}" data-act="b_podmode" data-m="all">منصة المسابقة الكاملة</button>
         <button type="button" class="${podMode === 'week' ? 'on' : ''}" data-act="b_podmode" data-m="week">منصة الأسبوع</button>
       </div>
-      ${podMode === 'week' ? `<select class="cu-sel" id="podWkSel" style="margin-bottom:8px;padding:6px 10px;font-size:12px;font-weight:800;background:rgba(255,255,255,.94);color:#0f172a" onchange="T.podWk=Number(this.value);tBoardRender()">${Array.from({length: lb.weeks_total || 1}, (_, i) => `<option value="${i + 1}" ${podWk === i + 1 ? 'selected' : ''}>الأسبوع ${AD(i + 1)}</option>`).join('')}</select>` : ''}
+      ${podMode === 'week' ? `<select class="cu-sel" id="podWkSel" style="margin-bottom:8px;padding:6px 10px;font-size:12px;font-weight:800;background:rgba(255,255,255,.94);color:#0f172a" data-podwk="1">${Array.from({length: lb.weeks_total || 1}, (_, i) => `<option value="${i + 1}" ${podWk === i + 1 ? 'selected' : ''}>الأسبوع ${AD(i + 1)}</option>`).join('')}</select>` : ''}
       <div class="cu-podium">${order.map(x => `<div class="cu-pod p${Math.min(3, x.rank)}"><div class="m">${x.rank === 1 ? '<svg class="ic ic-gold"><use href="#i-medal"/></svg>' : x.rank === 2 ? '<svg class="ic ic-silver"><use href="#i-medal"/></svg>' : '<svg class="ic ic-bronze"><use href="#i-medal"/></svg>'}</div><div class="n">${E(x.name)}</div><div class="p">${NF(x.total)}</div></div>`).join('')}</div>
       <div class="cu-row" style="margin-top:10px;justify-content:center">
-        <button type="button" class="cu-btn sm" style="background:#f59e0b;color:#fff;box-shadow:0 3px 10px rgba(245,158,11,.35)" data-act="b_sharepod">مشاركة بطاقة التكريم</button>
+        <button type="button" class="cu-btn sm" style="background:#f59e0b;color:#fff;box-shadow:0 3px 10px rgba(245,158,11,.35)" data-act="b_sharepod">تخصيص ومشاركة المنصة</button>
         <button type="button" class="cu-btn sm" style="background:rgba(255,255,255,.22);color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:none" data-act="t_cert">شهادة تقدير</button>
       </div>
     </div>`;
@@ -1165,6 +1216,8 @@ function tBoardRender(){
       ${Array.from({length: lb.weeks_total}, (_, i) => `<td>${r.weeks && r.weeks[i + 1] != null ? NF(r.weeks[i + 1]) : '·'}</td>`).join('')}<td>${deltaHtml(r.delta)}</td><td class="cu-mut" style="white-space:nowrap">${r.last_update ? fmtD(r.last_update) : '—'}</td></tr>`).join('')}</table></div>
     <div class="cu-mut" style="margin-top:8px">اضغط على أي طالب لعرض تفاصيل نقاطه وتصحيحها. يتحدث الترتيب تلقائياً بعد كل تعديل.</div>`;
   main.innerHTML = h + '</div>';
+  const pw = main.querySelector('#podWkSel');
+  if(pw){ pw.addEventListener('change', () => { T.podWk = Number(pw.value) || 1; tBoardRender(); }); }
 }
 
 /* ───── تفاصيل طالب + تصحيح العمليات ───── */
@@ -2652,48 +2705,224 @@ async function shareOrDownloadCanvas(canvas, filename, title){
   }
 }
 
-async function sharePodiumCard(){
-  const p = T._lastPod;
-  if(!p || !p.winners || !p.winners.length){ toast2('لا توجد نتائج لعرضها في المنصة'); return; }
-  toast2('جارٍ تجهيز بطاقة التكريم...');
-  const cv = document.createElement('canvas');
-  cv.width = 895; cv.height = 1120;
-  const ctx = cv.getContext('2d');
-  const bg = await loadImgSafe('assets/podium-bg.jpg');
-  if(bg) ctx.drawImage(bg, 0, 0, cv.width, cv.height);
-  else { const g = ctx.createLinearGradient(0, 0, 0, cv.height); g.addColorStop(0, '#064e3b'); g.addColorStop(1, '#047857'); ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, cv.height); }
-  ctx.direction = 'rtl'; ctx.textAlign = 'center';
-  ctx.fillStyle = '#fde68a'; ctx.font = 'bold 34px Amiri, Cairo, sans-serif';
-  ctx.fillText('مركز الرضوان لتعليم القرآن الكريم', 447, 150);
-  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 52px Amiri, Cairo, sans-serif';
-  ctx.fillText(p.title, 447, 232);
-  ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.font = 'bold 28px Cairo, Tajawal, sans-serif';
-  ctx.fillText(p.compName || '', 447, 286);
+function drawRoundRect(ctx, x, y, w, h, r){
+  if(typeof ctx.roundRect === 'function'){ ctx.beginPath(); ctx.roundRect(x, y, w, h, r); return; }
+  const rr = Array.isArray(r) ? r : [r, r, r, r];
+  const [tl, tr, br, bl] = rr;
+  ctx.beginPath();
+  ctx.moveTo(x + tl, y);
+  ctx.lineTo(x + w - tr, y); ctx.quadraticCurveTo(x + w, y, x + w, y + tr);
+  ctx.lineTo(x + w, y + h - br); ctx.quadraticCurveTo(x + w, y + h, x + w - br, y + h);
+  ctx.lineTo(x + bl, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - bl);
+  ctx.lineTo(x, y + tl); ctx.quadraticCurveTo(x, y, x + tl, y);
+  ctx.closePath();
+}
+function drawWrappedCentered(ctx, text, x, y, maxW, lineH){
+  const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+  if(!words.length) return y;
+  let line = '', cy = y;
+  for(const w of words){
+    const test = line ? line + ' ' + w : w;
+    if(ctx.measureText(test).width > maxW && line){
+      ctx.fillText(line, x, cy);
+      line = w;
+      cy += lineH;
+    } else line = test;
+  }
+  if(line) ctx.fillText(line, x, cy);
+  return cy;
+}
 
-  const w1 = p.winners.find(x => x.rank === 1);
-  const w2 = p.winners.find(x => x.rank === 2);
-  const w3 = p.winners.find(x => x.rank === 3);
+function drawPodiumCanvas(cv, st, bgImg, logoImg){
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  if(bgImg) ctx.drawImage(bgImg, 0, 0, cv.width, cv.height);
+  else {
+    const g = ctx.createLinearGradient(0, 0, 0, cv.height);
+    g.addColorStop(0, '#064e3b'); g.addColorStop(1, '#047857');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, cv.height);
+  }
+  ctx.direction = 'rtl'; ctx.textAlign = 'center';
+
+  // شعار اختياري أعلى القوس
+  if(logoImg){
+    ctx.save();
+    ctx.beginPath(); ctx.arc(447, 138, 42, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fill();
+    ctx.clip(); ctx.drawImage(logoImg, 405, 96, 84, 84);
+    ctx.restore();
+  }
+
+  // العناوين موضوعة بأمان أسفل خط القوس الذهبي تماماً
+  const centerTxt = st.center || st.defCenter;
+  const titleTxt = st.title || st.defTitle;
+  const subTxt = st.subtitle || st.defSub;
+  const mottoTxt = st.motto || st.defMotto;
+
+  ctx.fillStyle = st.accentCol;
+  ctx.font = `bold 28px ${st.font}, Amiri, Cairo, sans-serif`;
+  ctx.fillText(centerTxt, 447, logoImg ? 228 : 220);
+
+  ctx.fillStyle = st.titleCol;
+  ctx.font = `bold 48px ${st.font}, Amiri, Cairo, sans-serif`;
+  ctx.fillText(titleTxt, 447, logoImg ? 292 : 284);
+
+  ctx.fillStyle = 'rgba(255,255,255,.92)';
+  ctx.font = `bold 26px ${st.font}, Cairo, sans-serif`;
+  ctx.fillText(subTxt, 447, logoImg ? 344 : 336);
+
+  // منصات متدرجة مرتكزة على قاعدة موحّدة (y = 870)
+  const base = 870;
+  const getW = r => (st.winners || []).find(x => x.rank === r);
   const slots = [
-    {w: w2, x: 185, y: 520, h: 260, lbl: 'المركز الثاني', col: '#e2e8f0'},
-    {w: w1, x: 447, y: 420, h: 360, lbl: 'المركز الأول', col: '#fde047'},
-    {w: w3, x: 709, y: 560, h: 220, lbl: 'المركز الثالث', col: '#fdba74'},
+    {w: getW(2), x: 178, wBox: 222, h: 330, lbl: 'المركز الثاني', ring: '#e2e8f0', badge: '#94a3b8', fillTop: 'rgba(226,232,240,.22)', fillBot: 'rgba(15,23,42,.38)'},
+    {w: getW(1), x: 447, wBox: 256, h: 420, lbl: 'المركز الأول', ring: '#fde047', badge: '#f59e0b', fillTop: 'rgba(253,224,71,.30)', fillBot: 'rgba(180,83,9,.36)'},
+    {w: getW(3), x: 716, wBox: 222, h: 290, lbl: 'المركز الثالث', ring: '#fdba74', badge: '#c2410c', fillTop: 'rgba(253,186,116,.22)', fillBot: 'rgba(124,45,18,.35)'},
   ];
   slots.forEach(s => {
     if(!s.w) return;
-    ctx.fillStyle = 'rgba(255,255,255,.16)';
-    ctx.strokeStyle = s.col; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.roundRect(s.x - 110, s.y, 220, s.h, 22); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = s.col; ctx.font = 'bold 28px Cairo, sans-serif';
-    ctx.fillText(s.lbl, s.x, s.y + 52);
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 27px Cairo, sans-serif';
-    const nm = String(s.w.name || '').slice(0, 22);
-    ctx.fillText(nm, s.x, s.y + 115);
-    ctx.fillStyle = '#fde68a'; ctx.font = 'bold 40px Cairo, sans-serif';
-    ctx.fillText(NF(s.w.total) + ' نقطة', s.x, s.y + 178);
+    const x0 = s.x - s.wBox / 2;
+    const y0 = base - s.h;
+    const grad = ctx.createLinearGradient(0, y0, 0, base);
+    grad.addColorStop(0, s.fillTop); grad.addColorStop(1, s.fillBot);
+    ctx.fillStyle = grad;
+    ctx.strokeStyle = s.ring;
+    ctx.lineWidth = s.w.rank === 1 ? 4 : 2.5;
+    drawRoundRect(ctx, x0, y0, s.wBox, s.h, [24, 24, 10, 10]); ctx.fill(); ctx.stroke();
+
+    // دائرة رقم المركز
+    ctx.fillStyle = s.badge;
+    ctx.beginPath(); ctx.arc(s.x, y0 + 44, 26, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 26px Cairo, sans-serif';
+    ctx.fillText(AD(s.w.rank), s.x, y0 + 53);
+
+    // اسم المركز
+    ctx.fillStyle = s.ring; ctx.font = `bold 24px ${st.font}, Cairo, sans-serif`;
+    ctx.fillText(s.lbl, s.x, y0 + 104);
+
+    // اسم الطالب مع التفاف آمن حتى لا يخرج عن الإطار أبداً
+    ctx.fillStyle = '#ffffff'; ctx.font = `bold 24px ${st.font}, Cairo, sans-serif`;
+    const endY = drawWrappedCentered(ctx, String(s.w.name || ''), s.x, y0 + 150, s.wBox - 26, 33);
+
+    // النقاط
+    if(st.showScores){
+      const py = Math.min(base - 44, Math.max(endY + 56, y0 + 225));
+      ctx.fillStyle = 'rgba(0,0,0,.24)';
+      drawRoundRect(ctx, s.x - 76, py - 30, 152, 46, 23); ctx.fill();
+      ctx.fillStyle = st.accentCol; ctx.font = 'bold 27px Cairo, sans-serif';
+      ctx.fillText(NF(s.w.total) + ' نقطة', s.x, py + 2);
+    }
   });
-  ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = 'bold 22px Amiri, Cairo, sans-serif';
-  ctx.fillText('«خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ»', 447, 990);
-  await shareOrDownloadCanvas(cv, 'podium-alridwan.png', p.title);
+
+  // قاعدة أنيقة موحدة
+  ctx.fillStyle = 'rgba(253,224,71,.28)';
+  ctx.fillRect(62, base + 2, 770, 4);
+
+  // العبارة السفلية
+  ctx.fillStyle = 'rgba(255,255,255,.92)';
+  ctx.font = `bold 24px ${st.font}, Amiri, sans-serif`;
+  ctx.fillText(mottoTxt, 447, 960);
+}
+
+async function sharePodiumCard(){
+  const p = T._lastPod;
+  if(!p || !p.winners || !p.winners.length){ toast2('لا توجد نتائج لعرضها في المنصة'); return; }
+  const getWkScore = (r, w) => { if(!r || !r.weeks) return 0; const v = r.weeks[w] != null ? r.weeks[w] : r.weeks[String(w)]; return Number(v || 0); };
+  const defTitleOf = (m, w) => m === 'week' ? 'منصة تكريم الأسبوع ' + AD(w) : 'منصة التكريم الكاملة للمسابقة';
+  const st = {
+    mode: p.mode || 'all',
+    week: p.week || 1,
+    winners: p.winners,
+    center: '', defCenter: 'مركز الرضوان لتعليم القرآن الكريم',
+    title: '', defTitle: defTitleOf(p.mode, p.week),
+    subtitle: '', defSub: p.compName || '',
+    motto: '', defMotto: '«خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ»',
+    font: 'Amiri',
+    titleCol: '#ffffff', defTitleCol: '#ffffff',
+    accentCol: '#fde68a', defAccentCol: '#fde68a',
+    showScores: true,
+    customBg: null, customLogo: null
+  };
+  const m = modal(`<div class="cu-row" style="justify-content:space-between;margin-bottom:8px">
+      <h3 style="margin:0">استوديو منصة التكريم</h3>
+      <button class="cu-btn sec sm" onclick="this.closest('.cu-modal').remove()">✕</button>
+    </div>
+    <canvas id="podCv" class="cu-cert-cv" width="895" height="1120" style="max-height:46vh;width:auto;margin:0 auto"></canvas>
+    <div class="cu-row" style="margin:10px 0">
+      <button type="button" class="cu-btn cu-grow" id="podShareBtn">مشاركة عبر واتساب / حفظ</button>
+      <button type="button" class="cu-btn sec" id="podDlBtn">تحميل PNG</button>
+    </div>
+    <div class="cu-pod-switch">
+      <button type="button" data-pm="all" class="${st.mode === 'all' ? 'on' : ''}">المسابقة الكاملة</button>
+      <button type="button" data-pm="week" class="${st.mode === 'week' ? 'on' : ''}">منصة الأسبوع</button>
+    </div>
+    <div id="podWkRow" style="display:${st.mode === 'week' ? 'block' : 'none'};margin-bottom:8px">
+      <select class="cu-sel" id="podModalWk">${Array.from({length: p.weeksTotal || 1}, (_, i) => `<option value="${i + 1}" ${st.week === i + 1 ? 'selected' : ''}>الأسبوع ${AD(i + 1)}</option>`).join('')}</select>
+    </div>
+    <div class="cu-card" style="padding:10px">
+      <div class="cu-mut" style="margin-bottom:6px;font-size:10.5px">اترك أي حقل فارغاً لاستخدام النص الافتراضي الظاهر كظل، أو اكتب مباشرة للتغيير.</div>
+      <label class="cu-lbl" style="margin-top:0">اسم المركز</label><input class="cu-in" data-pf="center" placeholder="${E(st.defCenter)}">
+      <label class="cu-lbl">عنوان المنصة</label><input class="cu-in" data-pf="title" placeholder="${E(st.defTitle)}">
+      <label class="cu-lbl">اسم المسابقة / العنوان الفرعي</label><input class="cu-in" data-pf="subtitle" placeholder="${E(st.defSub)}">
+      <label class="cu-lbl">العبارة السفلية</label><input class="cu-in" data-pf="motto" placeholder="${E(st.defMotto)}">
+      <div class="cu-grid2" style="margin-top:6px">
+        <div><label class="cu-lbl">لون العنوان</label><div class="cu-color-row"><input type="color" data-pf="titleCol" value="${st.titleCol}"><button type="button" class="cu-rst-btn" data-prst="titleCol" title="إعادة الافتراضي">↺</button></div></div>
+        <div><label class="cu-lbl">لون النقاط والزخرفة</label><div class="cu-color-row"><input type="color" data-pf="accentCol" value="${st.accentCol}"><button type="button" class="cu-rst-btn" data-prst="accentCol" title="إعادة الافتراضي">↺</button></div></div>
+      </div>
+      <div class="cu-grid2" style="margin-top:6px;align-items:end">
+        <div><label class="cu-lbl">الخط العربي</label><select class="cu-sel" data-pf="font"><option value="Amiri">أميري (نسخ)</option><option value="Cairo">كايرو (عصري)</option><option value="Tajawal">تجوال (ناعم)</option></select></div>
+        <label class="cu-row" style="padding:8px 0"><input type="checkbox" id="podShowSc" checked> <span style="font-size:12px;font-weight:800">إظهار النقاط</span></label>
+      </div>
+      <div class="cu-grid2" style="margin-top:8px">
+        <label class="cu-btn sec sm" style="text-align:center;cursor:pointer">رفع خلفية مخصصة<input type="file" accept="image/*" id="podBgFile" style="display:none"></label>
+        <label class="cu-btn sec sm" style="text-align:center;cursor:pointer">رفع شعار المركز<input type="file" accept="image/*" id="podLogoFile" style="display:none"></label>
+      </div>
+    </div>`, {sticky: true});
+
+  const cv = m.querySelector('#podCv');
+  const redraw = async () => {
+    const bg = st.customBg || await loadImgSafe('assets/podium-bg.jpg');
+    drawPodiumCanvas(cv, st, bg, st.customLogo);
+  };
+  const recomputeWinners = () => {
+    if(st.mode === 'week'){
+      st.winners = (p.allRows || []).map(r => ({...r, _sc: getWkScore(r, st.week)})).sort((a, b) => b._sc - a._sc).slice(0, 3).map((x, i) => ({...x, rank: i + 1, total: x._sc}));
+    } else {
+      st.winners = (p.allRows || []).slice(0, 3).map((x, i) => ({...x, rank: i + 1, total: Number(x.total || 0)}));
+    }
+    st.defTitle = defTitleOf(st.mode, st.week);
+    const ti = m.querySelector('[data-pf="title"]'); if(ti) ti.placeholder = st.defTitle;
+  };
+  redraw();
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
+
+  m.querySelectorAll('[data-pm]').forEach(btn => btn.addEventListener('click', () => {
+    st.mode = btn.dataset.pm;
+    m.querySelectorAll('[data-pm]').forEach(b => b.classList.toggle('on', b.dataset.pm === st.mode));
+    m.querySelector('#podWkRow').style.display = st.mode === 'week' ? 'block' : 'none';
+    recomputeWinners(); redraw();
+  }));
+  m.querySelector('#podModalWk').addEventListener('change', ev => { st.week = Number(ev.target.value) || 1; recomputeWinners(); redraw(); });
+  m.querySelectorAll('[data-pf]').forEach(inp => {
+    inp.addEventListener('input', () => { st[inp.dataset.pf] = inp.value; redraw(); });
+    inp.addEventListener('change', () => { st[inp.dataset.pf] = inp.value; redraw(); });
+  });
+  m.querySelectorAll('[data-prst]').forEach(btn => btn.addEventListener('click', () => {
+    const f = btn.dataset.prst;
+    const def = f === 'titleCol' ? st.defTitleCol : st.defAccentCol;
+    st[f] = def;
+    const inp = m.querySelector(`[data-pf="${f}"]`); if(inp) inp.value = def;
+    redraw();
+  }));
+  m.querySelector('#podShowSc').addEventListener('change', ev => { st.showScores = ev.target.checked; redraw(); });
+  const rdImg = (file, cb) => { if(!file) return; const fr = new FileReader(); fr.onload = async () => { const im = await loadImgSafe(fr.result); if(im) cb(im); }; fr.readAsDataURL(file); };
+  m.querySelector('#podBgFile').addEventListener('change', ev => rdImg(ev.target.files[0], im => { st.customBg = im; redraw(); }));
+  m.querySelector('#podLogoFile').addEventListener('change', ev => rdImg(ev.target.files[0], im => { st.customLogo = im; redraw(); }));
+  m.querySelector('#podShareBtn').addEventListener('click', () => shareOrDownloadCanvas(cv, 'podium-alridwan.png', st.title || st.defTitle));
+  m.querySelector('#podDlBtn').addEventListener('click', () => {
+    const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'podium-alridwan.png'; document.body.appendChild(a); a.click(); a.remove();
+    toast2('تم تحميل بطاقة المنصة');
+  });
 }
 
 const CERT_TPLS = {
@@ -2704,7 +2933,7 @@ const CERT_TPLS = {
     subtitle: 'يسرّ مركز الرضوان لتعليم القرآن الكريم أن يمنح الطالب:',
     body: 'تقديراً لتميزه واجتهاده وحصوله على مركز متقدم في مسابقة دوري فرسان القرآن.',
     motto: 'نسأل الله له التوفيق والسداد وجعله من أهل القرآن وخاصته',
-    tCol: '#064e3b', nCol: '#b45309', aCol: '#0e9f6e'
+    tCol: '#064e3b', nCol: '#b45309', aCol: '#0e9f6e', bCol: '#1e293b'
   },
   juz: {
     label: 'إتمام حفظ جزء',
@@ -2713,7 +2942,7 @@ const CERT_TPLS = {
     subtitle: 'يهنّئ مركز الرضوان لتعليم القرآن الكريم الطالب المتميز:',
     body: 'بمناسبة إتمامه حفظ جزء من كتاب الله تعالى بإتقان ومثابرة مباركة.',
     motto: '«يُقَالُ لِصَاحِبِ الْقُرْآنِ: اقْرَأْ وَارْتَقِ وَرَتِّلْ»',
-    tCol: '#78350f', nCol: '#064e3b', aCol: '#b45309'
+    tCol: '#78350f', nCol: '#064e3b', aCol: '#b45309', bCol: '#1e293b'
   },
   excel: {
     label: 'شهادة تميز',
@@ -2722,7 +2951,7 @@ const CERT_TPLS = {
     subtitle: 'يتقدّم مركز الرضوان لتعليم القرآن الكريم بأسمى آيات التقدير للطالب:',
     body: 'لتميزه في الأخلاق والانتظام والمواظبة وتقدّمه الملموس في الحلقة.',
     motto: 'بارك الله في جهده ونفع به الإسلام والمسلمين',
-    tCol: '#0f172a', nCol: '#b45309', aCol: '#1e293b'
+    tCol: '#0f172a', nCol: '#b45309', aCol: '#1e293b', bCol: '#1e293b'
   },
   general: {
     label: 'شكر وتقدير عامة',
@@ -2731,147 +2960,319 @@ const CERT_TPLS = {
     subtitle: 'يتقدّم مركز الرضوان لتعليم القرآن الكريم بجزيل الشكر للطالب:',
     body: 'تقديراً لحسن خلقه ومشاركته الفاعلة وإسهامه الطيب في أنشطة الحلقة.',
     motto: 'دمت فخراً لوالديك ولمركزك المبارك',
-    tCol: '#064e3b', nCol: '#0f172a', aCol: '#0e9f6e'
+    tCol: '#064e3b', nCol: '#0f172a', aCol: '#0e9f6e', bCol: '#1e293b'
   }
 };
+
+const CERT_SAVED_KEY = 'ridwan_cert_templates_v1';
+const loadSavedCertTpls = () => { try { return JSON.parse(localStorage.getItem(CERT_SAVED_KEY) || '[]'); } catch(e){ return []; } };
+const saveSavedCertTpls = arr => { try { localStorage.setItem(CERT_SAVED_KEY, JSON.stringify(arr)); } catch(e){} };
+
+function defaultCertPos(){
+  return {
+    logo:     {x: 576, y: 122},
+    title:    {x: 576, y: 245},
+    subtitle: {x: 576, y: 318},
+    name:     {x: 576, y: 422},
+    body:     {x: 576, y: 522},
+    motto:    {x: 576, y: 632},
+    date:     {x: 825, y: 716},
+    sig:      {x: 325, y: 716}
+  };
+}
 
 function openCertStudio(opts){
   const tKey = (opts && opts.type && CERT_TPLS[opts.type]) ? opts.type : 'comp';
   const tp = CERT_TPLS[tKey];
-  let defaultName = opts && opts.name ? opts.name : '';
-  if(!defaultName && opts && opts.studentId){
+  let defStudentName = opts && opts.name ? opts.name : '';
+  if(!defStudentName && opts && opts.studentId){
     const r = (T.lb && T.lb.rows || []).find(x => x.student_id === opts.studentId)
       || (T.rep && T.rep.students || []).find(x => x.student_id === opts.studentId)
       || (T.roster && T.roster.students || []).find(x => x.id === opts.studentId);
-    if(r) defaultName = r.name || '';
+    if(r) defStudentName = r.name || '';
   }
+  const defDate = fmtD(ymd(new Date()));
+  const defSig = (typeof _currentUser !== 'undefined' && _currentUser && _currentUser.name) ? _currentUser.name : 'إدارة المركز';
+
+  // القيم الفارغة تُعرض كظل (placeholder) وتُستخدم افتراضياً في اللوحة حتى تكتب مباشرة دون مسح!
   const st = {
     tpl: tKey, bg: tp.bg, customBg: null, customLogo: null,
-    title: tp.title, subtitle: tp.subtitle,
-    name: defaultName || 'اسم الطالب',
-    body: tp.body,
-    date: fmtD(new Date()),
-    sig: (typeof _currentUser !== 'undefined' && _currentUser && _currentUser.name) ? _currentUser.name : 'إدارة المركز',
-    motto: tp.motto,
+    title: '', defTitle: tp.title,
+    subtitle: '', defSubtitle: tp.subtitle,
+    name: '', defName: defStudentName || 'اسم الطالب',
+    body: '', defBody: tp.body,
+    date: '', defDate,
+    sig: '', defSig,
+    motto: '', defMotto: tp.motto,
     font: 'Amiri',
-    tCol: tp.tCol, nCol: tp.nCol, aCol: tp.aCol,
-    tY: 225, nY: 420, bY: 530, nSize: 56
+    tCol: tp.tCol, nCol: tp.nCol, aCol: tp.aCol, bCol: tp.bCol,
+    tSize: 58, nSize: 56, bSize: 27, lSize: 108,
+    pos: defaultCertPos(),
+    dragOn: true,
+    activeKey: null
   };
-  const m = modal(`<div class="cu-row" style="justify-content:space-between;margin-bottom:8px">
+
+  const m = modal(`<div class="cu-row" style="justify-content:space-between;margin-bottom:6px">
       <h3 style="margin:0">استوديو شهادات التقدير</h3>
       <button class="cu-btn sec sm" onclick="this.closest('.cu-modal').remove()">✕</button>
     </div>
-    <canvas id="certCv" class="cu-cert-cv" width="1152" height="864"></canvas>
+    <div style="text-align:center"><span class="cu-drag-badge" id="certDragHint">✋ اسحب أي نص أو شعار على الشهادة لتغيير مكانه</span></div>
+    <canvas id="certCv" class="cu-cert-cv draggable" width="1152" height="864"></canvas>
     <div class="cu-row" style="margin:10px 0">
       <button type="button" class="cu-btn cu-grow" id="certShareBtn">مشاركة عبر واتساب / حفظ</button>
       <button type="button" class="cu-btn sec" id="certDlBtn">تحميل PNG</button>
     </div>
-    <div class="cu-cert-tpl">${Object.entries(CERT_TPLS).map(([k, v]) => `<button type="button" data-ctpl="${k}" class="${k === st.tpl ? 'on' : ''}">${v.label}</button>`).join('')}</div>
-    <div class="cu-card" style="padding:10px">
-      <label class="cu-lbl" style="margin-top:0">اسم الطالب</label><input class="cu-in" data-cf="name" value="${E(st.name)}">
-      <label class="cu-lbl">عنوان الشهادة</label><input class="cu-in" data-cf="title" value="${E(st.title)}">
-      <label class="cu-lbl">المقدمة</label><input class="cu-in" data-cf="subtitle" value="${E(st.subtitle)}">
-      <label class="cu-lbl">نص التقدير / الإنجاز</label><textarea class="cu-ta" data-cf="body" style="min-height:58px">${E(st.body)}</textarea>
+    <div class="cu-studio-tabs">
+      <button type="button" class="on" data-ctab="txt">النصوص</button>
+      <button type="button" data-ctab="sty">الألوان والخط</button>
+      <button type="button" data-ctab="tpl">القوالب والحفظ</button>
+    </div>
+
+    <div id="ctab-txt" class="cu-card" style="padding:10px">
+      <div class="cu-mut" style="margin-bottom:6px;font-size:10.5px">النص الافتراضي يظهر كظل — اكتب مباشرة في أي خانة دون الحاجة لمسح المكتوب.</div>
+      <label class="cu-lbl" style="margin-top:0">اسم الطالب</label><input class="cu-in" data-cf="name" placeholder="${E(st.defName)}">
+      <label class="cu-lbl">عنوان الشهادة</label><input class="cu-in" data-cf="title" placeholder="${E(st.defTitle)}">
+      <label class="cu-lbl">المقدمة</label><input class="cu-in" data-cf="subtitle" placeholder="${E(st.defSubtitle)}">
+      <label class="cu-lbl">نص التقدير / الإنجاز</label><textarea class="cu-ta" data-cf="body" style="min-height:58px" placeholder="${E(st.defBody)}"></textarea>
       <div class="cu-grid2">
-        <div><label class="cu-lbl">التاريخ</label><input class="cu-in" data-cf="date" value="${E(st.date)}"></div>
-        <div><label class="cu-lbl">توقيع المعلم / المشرف</label><input class="cu-in" data-cf="sig" value="${E(st.sig)}"></div>
+        <div><label class="cu-lbl">التاريخ</label><input class="cu-in" data-cf="date" placeholder="${E(st.defDate)}"></div>
+        <div><label class="cu-lbl">توقيع المعلم / المشرف</label><input class="cu-in" data-cf="sig" placeholder="${E(st.defSig)}"></div>
       </div>
-      <label class="cu-lbl">العبارة السفلية</label><input class="cu-in" data-cf="motto" value="${E(st.motto)}">
+      <label class="cu-lbl">العبارة السفلية</label><input class="cu-in" data-cf="motto" placeholder="${E(st.defMotto)}">
+    </div>
+
+    <div id="ctab-sty" class="cu-card" style="padding:10px;display:none">
       <div class="cu-grid2">
-        <div><label class="cu-lbl">نوع الخط العربي</label><select class="cu-sel" data-cf="font"><option value="Amiri">أميري (نسخ كلاسيكي)</option><option value="Cairo">كايرو (عصري)</option><option value="Tajawal">تجوال (ناعم)</option></select></div>
-        <div><label class="cu-lbl">حجم اسم الطالب (${st.nSize})</label><input type="range" min="36" max="82" data-cf="nSize" value="${st.nSize}" style="width:100%"></div>
+        <div><label class="cu-lbl" style="margin-top:0">نوع الخط العربي</label><select class="cu-sel" data-cf="font"><option value="Amiri">أميري (نسخ كلاسيكي)</option><option value="Cairo">كايرو (عصري)</option><option value="Tajawal">تجوال (ناعم)</option></select></div>
+        <div><label class="cu-lbl" style="margin-top:0">حجم الشعار</label><input type="range" min="60" max="180" data-cf="lSize" value="${st.lSize}" style="width:100%"></div>
       </div>
       <div class="cu-grid2" style="margin-top:6px">
-        <div><label class="cu-lbl">لون العنوان</label><input type="color" data-cf="tCol" value="${st.tCol}" style="width:100%;height:34px;border:0;border-radius:8px"></div>
-        <div><label class="cu-lbl">لون اسم الطالب</label><input type="color" data-cf="nCol" value="${st.nCol}" style="width:100%;height:34px;border:0;border-radius:8px"></div>
+        <div><label class="cu-lbl">حجم العنوان</label><input type="range" min="36" max="80" data-cf="tSize" value="${st.tSize}" style="width:100%"></div>
+        <div><label class="cu-lbl">حجم اسم الطالب</label><input type="range" min="34" max="84" data-cf="nSize" value="${st.nSize}" style="width:100%"></div>
       </div>
       <div class="cu-grid2" style="margin-top:6px">
-        <div><label class="cu-lbl">ارتفاع العنوان</label><input type="range" min="140" max="320" data-cf="tY" value="${st.tY}" style="width:100%"></div>
-        <div><label class="cu-lbl">ارتفاع الاسم</label><input type="range" min="320" max="520" data-cf="nY" value="${st.nY}" style="width:100%"></div>
+        <div><label class="cu-lbl">لون العنوان</label><div class="cu-color-row"><input type="color" data-cf="tCol" value="${st.tCol}"><button type="button" class="cu-rst-btn" data-crst="tCol" title="إعادة الافتراضي">↺</button></div></div>
+        <div><label class="cu-lbl">لون اسم الطالب</label><div class="cu-color-row"><input type="color" data-cf="nCol" value="${st.nCol}"><button type="button" class="cu-rst-btn" data-crst="nCol" title="إعادة الافتراضي">↺</button></div></div>
       </div>
-      <div class="cu-grid2" style="margin-top:8px">
+      <div class="cu-grid2" style="margin-top:6px">
+        <div><label class="cu-lbl">لون النص الأساسي</label><div class="cu-color-row"><input type="color" data-cf="bCol" value="${st.bCol}"><button type="button" class="cu-rst-btn" data-crst="bCol" title="إعادة الافتراضي">↺</button></div></div>
+        <div><label class="cu-lbl">لون العبارة السفلية</label><div class="cu-color-row"><input type="color" data-cf="aCol" value="${st.aCol}"><button type="button" class="cu-rst-btn" data-crst="aCol" title="إعادة الافتراضي">↺</button></div></div>
+      </div>
+      <div class="cu-grid2" style="margin-top:10px">
+        <button type="button" class="cu-btn sec sm" id="certResetPosBtn">إعادة ضبط المواقع</button>
+        <button type="button" class="cu-btn sec sm" id="certToggleDragBtn">إيقاف السحب</button>
+      </div>
+    </div>
+
+    <div id="ctab-tpl" class="cu-card" style="padding:10px;display:none">
+      <div class="cu-cert-tpl">${Object.entries(CERT_TPLS).map(([k, v]) => `<button type="button" data-ctpl="${k}" class="${k === st.tpl ? 'on' : ''}">${v.label}</button>`).join('')}</div>
+      <div class="cu-grid2" style="margin-bottom:10px">
         <label class="cu-btn sec sm" style="text-align:center;cursor:pointer">رفع خلفية مخصصة<input type="file" accept="image/*" id="certBgFile" style="display:none"></label>
         <label class="cu-btn sec sm" style="text-align:center;cursor:pointer">رفع شعار / صورة<input type="file" accept="image/*" id="certLogoFile" style="display:none"></label>
       </div>
+      <div class="cu-row">
+        <input class="cu-in" id="certSaveName" placeholder="اسم القالب لحفظه (مثال: قالب حلقة حسان)">
+        <button type="button" class="cu-btn sm" id="certSaveTplBtn">حفظ القالب</button>
+      </div>
+      <div id="certSavedList" style="margin-top:6px"></div>
     </div>`, {sticky: true});
 
   const cv = m.querySelector('#certCv');
   const ctx = cv.getContext('2d');
-  const draw = async () => {
+  const valOf = f => st[f] !== '' ? st[f] : st['def' + f[0].toUpperCase() + f.slice(1)];
+
+  let hitBoxes = [];
+  const draw = async (forExport) => {
+    hitBoxes = [];
     const bgImg = st.customBg || await loadImgSafe(st.bg);
     ctx.clearRect(0, 0, cv.width, cv.height);
     if(bgImg) ctx.drawImage(bgImg, 0, 0, cv.width, cv.height);
     else { ctx.fillStyle = '#fffdf7'; ctx.fillRect(0, 0, cv.width, cv.height); }
     ctx.direction = 'rtl'; ctx.textAlign = 'center';
+
+    const addBox = (key, x, y, w, h) => {
+      hitBoxes.push({key, x: x - w / 2, y: y - h, w, h});
+      if(!forExport && st.activeKey === key){
+        ctx.save();
+        ctx.strokeStyle = '#0e9f6e'; ctx.lineWidth = 2.5; ctx.setLineDash([8, 6]);
+        ctx.strokeRect(x - w / 2 - 6, y - h - 4, w + 12, h + 14);
+        ctx.restore();
+      }
+    };
+
     if(st.customLogo){
-      const lw = 110, lh = 110;
-      ctx.save(); ctx.drawImage(st.customLogo, (cv.width - lw) / 2, 72, lw, lh); ctx.restore();
+      const s = Number(st.lSize || 108);
+      ctx.drawImage(st.customLogo, st.pos.logo.x - s / 2, st.pos.logo.y - s / 2, s, s);
+      addBox('logo', st.pos.logo.x, st.pos.logo.y + s / 2, s, s);
     }
+
+    const tTxt = valOf('title');
     ctx.fillStyle = st.tCol;
-    ctx.font = `bold 58px ${st.font}, Amiri, Cairo, sans-serif`;
-    ctx.fillText(st.title || '', cv.width / 2, Number(st.tY));
+    ctx.font = `bold ${Number(st.tSize)}px ${st.font}, Amiri, Cairo, sans-serif`;
+    ctx.fillText(tTxt, st.pos.title.x, st.pos.title.y);
+    addBox('title', st.pos.title.x, st.pos.title.y, Math.max(200, ctx.measureText(tTxt).width), Number(st.tSize));
 
-    ctx.fillStyle = '#334155';
+    const sTxt = valOf('subtitle');
+    ctx.fillStyle = st.bCol;
     ctx.font = `bold 26px ${st.font}, Cairo, sans-serif`;
-    ctx.fillText(st.subtitle || '', cv.width / 2, Number(st.tY) + 74);
+    ctx.fillText(sTxt, st.pos.subtitle.x, st.pos.subtitle.y);
+    addBox('subtitle', st.pos.subtitle.x, st.pos.subtitle.y, Math.max(200, ctx.measureText(sTxt).width), 34);
 
+    const nTxt = valOf('name');
     ctx.fillStyle = st.nCol;
     ctx.font = `bold ${Number(st.nSize)}px ${st.font}, Amiri, Cairo, sans-serif`;
-    ctx.fillText(st.name || '', cv.width / 2, Number(st.nY));
+    ctx.fillText(nTxt, st.pos.name.x, st.pos.name.y);
+    addBox('name', st.pos.name.x, st.pos.name.y, Math.max(220, ctx.measureText(nTxt).width), Number(st.nSize));
 
-    ctx.fillStyle = '#1e293b';
-    ctx.font = `bold 27px ${st.font}, Cairo, sans-serif`;
-    const words = String(st.body || '').split(/\s+/);
-    let line = '', ly = Number(st.bY);
-    for(const w of words){
-      const test = line ? line + ' ' + w : w;
-      if(ctx.measureText(test).width > 760){ ctx.fillText(line, cv.width / 2, ly); line = w; ly += 42; }
-      else line = test;
-    }
-    if(line) ctx.fillText(line, cv.width / 2, ly);
+    const bTxt = valOf('body');
+    ctx.fillStyle = st.bCol;
+    ctx.font = `bold ${Number(st.bSize)}px ${st.font}, Cairo, sans-serif`;
+    const endBY = drawWrappedCentered(ctx, bTxt, st.pos.body.x, st.pos.body.y, 760, Number(st.bSize) + 14);
+    addBox('body', st.pos.body.x, endBY, 640, (endBY - st.pos.body.y) + Number(st.bSize));
 
+    const mTxt = valOf('motto');
     ctx.fillStyle = st.aCol;
     ctx.font = `bold 23px ${st.font}, Amiri, sans-serif`;
-    ctx.fillText(st.motto || '', cv.width / 2, 668);
+    ctx.fillText(mTxt, st.pos.motto.x, st.pos.motto.y);
+    addBox('motto', st.pos.motto.x, st.pos.motto.y, Math.max(180, ctx.measureText(mTxt).width), 30);
 
-    ctx.fillStyle = '#334155';
+    const dTxt = 'التاريخ: ' + valOf('date');
+    ctx.fillStyle = st.bCol;
     ctx.font = `bold 22px Cairo, sans-serif`;
-    ctx.fillText('التاريخ: ' + (st.date || ''), 860, 742);
-    ctx.fillText('إدارة الحلقة: ' + (st.sig || ''), 292, 742);
+    ctx.fillText(dTxt, st.pos.date.x, st.pos.date.y);
+    addBox('date', st.pos.date.x, st.pos.date.y, Math.max(160, ctx.measureText(dTxt).width), 30);
+
+    const sgTxt = 'إدارة الحلقة: ' + valOf('sig');
+    ctx.fillText(sgTxt, st.pos.sig.x, st.pos.sig.y);
+    addBox('sig', st.pos.sig.x, st.pos.sig.y, Math.max(180, ctx.measureText(sgTxt).width), 30);
   };
 
-  draw();
-  if(document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+  // Drag & Drop (Touch + Mouse) directly on Canvas!
+  let dragKey = null, dragOX = 0, dragOY = 0;
+  const getPt = ev => {
+    const rect = cv.getBoundingClientRect();
+    const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+    const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
+    return {x: (cx - rect.left) * (cv.width / rect.width), y: (cy - rect.top) * (cv.height / rect.height)};
+  };
+  const onDown = ev => {
+    if(!st.dragOn) return;
+    const pt = getPt(ev);
+    for(let i = hitBoxes.length - 1; i >= 0; i--){
+      const b = hitBoxes[i];
+      if(pt.x >= b.x - 16 && pt.x <= b.x + b.w + 16 && pt.y >= b.y - 16 && pt.y <= b.y + b.h + 16){
+        dragKey = b.key; st.activeKey = b.key;
+        dragOX = pt.x - st.pos[dragKey].x; dragOY = pt.y - st.pos[dragKey].y;
+        ev.preventDefault(); draw(); return;
+      }
+    }
+    st.activeKey = null; draw();
+  };
+  const onMove = ev => {
+    if(!dragKey) return;
+    const pt = getPt(ev);
+    st.pos[dragKey].x = Math.max(60, Math.min(cv.width - 60, pt.x - dragOX));
+    st.pos[dragKey].y = Math.max(50, Math.min(cv.height - 40, pt.y - dragOY));
+    ev.preventDefault(); draw();
+  };
+  const onUp = () => { if(dragKey){ dragKey = null; } };
+  cv.addEventListener('mousedown', onDown); window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp);
+  cv.addEventListener('touchstart', onDown, {passive: false}); cv.addEventListener('touchmove', onMove, {passive: false}); cv.addEventListener('touchend', onUp);
+  const mo = new MutationObserver(() => { if(!m.isConnected){ window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); mo.disconnect(); } });
+  mo.observe(document.body, {childList: true});
 
-  m.querySelectorAll('[data-ctpl]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const k = btn.dataset.ctpl, t = CERT_TPLS[k]; if(!t) return;
-      st.tpl = k; st.bg = t.bg; st.customBg = null; st.title = t.title; st.subtitle = t.subtitle; st.body = t.body; st.motto = t.motto; st.tCol = t.tCol; st.nCol = t.nCol; st.aCol = t.aCol;
-      m.querySelectorAll('[data-ctpl]').forEach(b => b.classList.toggle('on', b.dataset.ctpl === k));
-      ['title','subtitle','body','motto','tCol','nCol'].forEach(f => { const inp = m.querySelector(`[data-cf="${f}"]`); if(inp) inp.value = st[f]; });
-      draw();
+  // Studio mini tabs
+  m.querySelectorAll('[data-ctab]').forEach(btn => btn.addEventListener('click', () => {
+    const k = btn.dataset.ctab;
+    m.querySelectorAll('[data-ctab]').forEach(b => b.classList.toggle('on', b.dataset.ctab === k));
+    ['txt', 'sty', 'tpl'].forEach(t => { m.querySelector('#ctab-' + t).style.display = t === k ? 'block' : 'none'; });
+  }));
+
+  // Render saved templates list
+  const renderSaved = () => {
+    const list = loadSavedCertTpls();
+    const box = m.querySelector('#certSavedList');
+    if(!box) return;
+    box.innerHTML = list.length ? list.map((it, i) => `<div class="cu-saved-tpl"><button type="button" class="load" data-cload="${i}">⭐ ${E(it.tplName)}</button><button type="button" class="cu-btn red sm" data-cdel="${i}">✕</button></div>`).join('')
+      : '<div class="cu-mut" style="font-size:10.5px">لا توجد قوالب محفوظة بعد.</div>';
+    box.querySelectorAll('[data-cload]').forEach(b => b.addEventListener('click', () => {
+      const item = list[Number(b.dataset.cload)]; if(!item) return;
+      Object.assign(st, {tpl: item.tpl || 'comp', bg: item.bg || CERT_TPLS.comp.bg, customBg: null, defTitle: item.defTitle, defSubtitle: item.defSubtitle, defBody: item.defBody, defMotto: item.defMotto, defSig: item.defSig, font: item.font || 'Amiri', tCol: item.tCol, nCol: item.nCol, bCol: item.bCol, aCol: item.aCol, tSize: item.tSize || 58, nSize: item.nSize || 56, bSize: item.bSize || 27, lSize: item.lSize || 108, pos: JSON.parse(JSON.stringify(item.pos || defaultCertPos()))});
+      ['title','subtitle','body','motto','sig'].forEach(f => { const inp = m.querySelector(`[data-cf="${f}"]`); if(inp) inp.placeholder = st['def' + f[0].toUpperCase() + f.slice(1)]; });
+      ['tCol','nCol','bCol','aCol','font','tSize','nSize','lSize'].forEach(f => { const inp = m.querySelector(`[data-cf="${f}"]`); if(inp) inp.value = st[f]; });
+      draw(); toast2('تم تحميل القالب: ' + item.tplName);
+    }));
+    box.querySelectorAll('[data-cdel]').forEach(b => b.addEventListener('click', () => {
+      list.splice(Number(b.dataset.cdel), 1); saveSavedCertTpls(list); renderSaved(); toast2('تم حذف القالب');
+    }));
+  };
+  renderSaved();
+
+  m.querySelector('#certSaveTplBtn').addEventListener('click', () => {
+    const nm = (m.querySelector('#certSaveName').value || '').trim();
+    if(!nm){ toast2('اكتب اسماً للقالب أولاً'); return; }
+    const list = loadSavedCertTpls();
+    list.unshift({
+      tplName: nm, tpl: st.tpl, bg: st.bg,
+      defTitle: valOf('title'), defSubtitle: valOf('subtitle'), defBody: valOf('body'), defMotto: valOf('motto'), defSig: valOf('sig'),
+      font: st.font, tCol: st.tCol, nCol: st.nCol, bCol: st.bCol, aCol: st.aCol,
+      tSize: st.tSize, nSize: st.nSize, bSize: st.bSize, lSize: st.lSize,
+      pos: st.pos
     });
+    saveSavedCertTpls(list);
+    m.querySelector('#certSaveName').value = '';
+    renderSaved();
+    toast2('تم حفظ القالب بنجاح');
   });
+
+  // Built-in templates switch
+  m.querySelectorAll('[data-ctpl]').forEach(btn => btn.addEventListener('click', () => {
+    const k = btn.dataset.ctpl, t = CERT_TPLS[k]; if(!t) return;
+    st.tpl = k; st.bg = t.bg; st.customBg = null;
+    st.defTitle = t.title; st.defSubtitle = t.subtitle; st.defBody = t.body; st.defMotto = t.motto;
+    st.tCol = t.tCol; st.nCol = t.nCol; st.aCol = t.aCol; st.bCol = t.bCol;
+    m.querySelectorAll('[data-ctpl]').forEach(b => b.classList.toggle('on', b.dataset.ctpl === k));
+    ['title','subtitle','body','motto'].forEach(f => { const inp = m.querySelector(`[data-cf="${f}"]`); if(inp) inp.placeholder = st['def' + f[0].toUpperCase() + f.slice(1)]; });
+    ['tCol','nCol','aCol','bCol'].forEach(f => { const inp = m.querySelector(`[data-cf="${f}"]`); if(inp) inp.value = st[f]; });
+    draw();
+  }));
+
+  // Inputs live update
   m.querySelectorAll('[data-cf]').forEach(inp => {
     inp.addEventListener('input', () => { st[inp.dataset.cf] = inp.value; draw(); });
     inp.addEventListener('change', () => { st[inp.dataset.cf] = inp.value; draw(); });
   });
-  const readFileImg = (file, cb) => {
-    if(!file) return;
-    const fr = new FileReader();
-    fr.onload = async () => { const im = await loadImgSafe(fr.result); if(im) cb(im); };
-    fr.readAsDataURL(file);
-  };
+
+  // Color Reset buttons
+  m.querySelectorAll('[data-crst]').forEach(btn => btn.addEventListener('click', () => {
+    const f = btn.dataset.crst, baseTpl = CERT_TPLS[st.tpl] || CERT_TPLS.comp;
+    st[f] = baseTpl[f];
+    const inp = m.querySelector(`[data-cf="${f}"]`); if(inp) inp.value = st[f];
+    draw();
+  }));
+
+  m.querySelector('#certResetPosBtn').addEventListener('click', () => { st.pos = defaultCertPos(); st.activeKey = null; draw(); toast2('تمت إعادة المواقع الافتراضية'); });
+  m.querySelector('#certToggleDragBtn').addEventListener('click', ev => {
+    st.dragOn = !st.dragOn; st.activeKey = null;
+    cv.classList.toggle('draggable', st.dragOn);
+    ev.target.textContent = st.dragOn ? 'إيقاف السحب' : 'تفعيل السحب';
+    m.querySelector('#certDragHint').style.display = st.dragOn ? 'inline-flex' : 'none';
+    draw();
+  });
+
+  const readFileImg = (file, cb) => { if(!file) return; const fr = new FileReader(); fr.onload = async () => { const im = await loadImgSafe(fr.result); if(im) cb(im); }; fr.readAsDataURL(file); };
   m.querySelector('#certBgFile').addEventListener('change', ev => readFileImg(ev.target.files[0], im => { st.customBg = im; draw(); }));
   m.querySelector('#certLogoFile').addEventListener('change', ev => readFileImg(ev.target.files[0], im => { st.customLogo = im; draw(); }));
-  m.querySelector('#certShareBtn').addEventListener('click', () => shareOrDownloadCanvas(cv, 'certificate-' + (st.name || 'student') + '.png', st.title));
-  m.querySelector('#certDlBtn').addEventListener('click', () => {
-    const a = document.createElement('a');
-    a.href = cv.toDataURL('image/png');
-    a.download = 'certificate-' + (st.name || 'student') + '.png';
-    document.body.appendChild(a); a.click(); a.remove();
+
+  m.querySelector('#certShareBtn').addEventListener('click', async () => { st.activeKey = null; await draw(true); await shareOrDownloadCanvas(cv, 'certificate-' + valOf('name') + '.png', valOf('title')); });
+  m.querySelector('#certDlBtn').addEventListener('click', async () => {
+    st.activeKey = null; await draw(true);
+    const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'certificate-' + valOf('name') + '.png'; document.body.appendChild(a); a.click(); a.remove();
     toast2('تم تحميل الشهادة كصورة PNG');
   });
+
+  draw();
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => draw());
 }
 
 })();
