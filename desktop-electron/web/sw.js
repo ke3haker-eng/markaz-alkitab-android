@@ -3,13 +3,13 @@
    يحفظ الملفات محلياً للعمل بدون إنترنت
 ═══════════════════════════════════════════ */
 
-const CACHE_NAME = 'markaz-alkitab-v2-6-2';
+const CACHE_NAME = 'markaz-alkitab-v2-6-4';
 
 /* ملفات التطبيق الأساسية (تُحفظ كلها عند التثبيت، والمكتبات محلية فتعمل بلا إنترنت) */
 const CORE = [
   './',
   './index.html',
-  './competition.js?v=2.6.2',
+  './competition.js?v=2.6.4',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
@@ -40,7 +40,7 @@ const CORE = [
 ];
 
 /* أقصى انتظار للشبكة قبل الرجوع للنسخة المحفوظة (يمنع التعليق عند ضعف الإنترنت) */
-const NET_TIMEOUT = 3500;
+const NET_TIMEOUT = 5000;
 
 /* ── تثبيت: كل ملف يُحفظ على حدة، ويفشل التثبيت فقط إن غابت الصفحة الرئيسية ── */
 self.addEventListener('install', event => {
@@ -74,7 +74,7 @@ async function networkFirst(req) {
     if (c) return c;
   }
 
-  const net = fetch(req).then(res => {
+  const net = fetch(req, { cache: 'no-store' }).then(res => {
     if (res && res.ok && !res.redirected) cache.put(req, res.clone()).catch(() => {});
     return res;
   });
