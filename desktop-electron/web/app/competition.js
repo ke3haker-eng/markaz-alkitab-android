@@ -9,7 +9,15 @@
 const _canCompEdit = () => {
   try {
     if(typeof _currentUser !== 'undefined' && _currentUser && _currentUser.role === 'employee'){
-      return typeof can === 'function' ? !!can('competitions') : false;
+      return typeof can === 'function' ? (!!can('comp_manage') || !!can('competitions')) : false;
+    }
+  } catch(e){}
+  return true;
+};
+const _canCompScore = () => {
+  try {
+    if(typeof _currentUser !== 'undefined' && _currentUser && _currentUser.role === 'employee'){
+      return typeof can === 'function' ? (!!can('comp_score') || !!can('comp_manage') || !!can('competitions')) : false;
     }
   } catch(e){}
   return true;
@@ -102,6 +110,12 @@ const CSS = `
   font-family:inherit;color:var(--ink);direction:rtl;text-align:right}
 #studentPortal[data-dark="1"] .cu-root{--bg:#0b1220;--card:#141c2e;--ink:#e8edf7;--mut:#94a3b8;--bd:#24304a;--soft:#1b2540;--ok-bg:#12372a;--ok-ink:#86efac;--shadow:0 6px 20px rgba(0,0,0,.35)}
 .cu-root *{box-sizing:border-box}
+.cu-root{max-width:960px;margin-left:auto;margin-right:auto}
+.cu-pod .n{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.4em}
+.cu-btn.warn{background:#d97706 !important;color:#fff !important;border-color:#d97706 !important}
+@media (min-width: 768px){ .cu-root .cu-grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px} }
+@media (max-width: 767px){ .cu-root .cu-grid4{display:grid;grid-template-columns:repeat(2,1fr);gap:8px} }
+
 .cu-card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
 .cu-h{font-size:14px;font-weight:900;margin:0 0 10px;display:flex;align-items:center;gap:8px}
 .cu-h .dot{width:5px;height:16px;border-radius:4px;background:var(--g)}
@@ -853,9 +867,11 @@ const TH = {
   cmp: async t => { T.cid = t.value; T.comp = null; T.lb = null; T.G = {date: null, data: null, orig: {}, edits: {}, state: {}, focus: null}; T.pts = null; T.rep = null;
     try { T.comp = await api('comp_get', {p_id: T.cid}); } catch(e){ toast2('❌ ' + e.message); } tGo(T.tab); },
   /* المسابقات */
-  new: () => tForm(null), edit: t => tForm(t.dataset.id),
+  new: () => { if(!_canCompEdit()){ toast2('ليست لديك صلاحية إنشاء مسابقة'); return; } tForm(null); },
+  edit: t => { if(!_canCompEdit()){ toast2('ليست لديك صلاحية تعديل المسابقة'); return; } tForm(t.dataset.id); },
   open: async t => { T.cid = t.dataset.id; T.comp = await api('comp_get', {p_id: T.cid}); tGo('board'); },
-  status: t => tStatus(t.dataset.id, t.dataset.s), del: t => tDelete(t.dataset.id),
+  status: t => { if(!_canCompEdit()){ toast2('ليست لديك صلاحية تغيير حالة المسابقة'); return; } tStatus(t.dataset.id, t.dataset.s); },
+  del: t => { if(!_canCompEdit()){ toast2('ليست لديك صلاحية حذف المسابقة'); return; } tDelete(t.dataset.id); },
   /* نموذج المسابقة */
   f_close: t => t.closest('.cu-modal').remove(), f_preview: t => fPreview(t.closest('.cu-modal')), f_save: t => fSave(t.closest('.cu-modal'), false), f_pub: t => fSave(t.closest('.cu-modal'), true),
   f_dur: t => { F.end = addDays(F.start, Number(t.dataset.n) - 1); const e = $('fEnd'); if(e) e.value = F.end; },
@@ -2187,11 +2203,11 @@ function chBubble(m){
   else {
     if(m.reply) body += `<div class="cu-quote" data-act="c_goto" data-id="${m.reply.id}"><b>${E(m.reply.sender_name || '')}</b><br>${m.reply.deleted ? '<svg class="ic"><use href="#i-ban"/></svg> رسالة محذوفة' : E(kindPrev(m.reply.kind, m.reply.body))}</div>`;
     if(m.media_id && m.kind === 'image') body += `<div class="cu-media" data-mid="${m.media_id}" data-kind="image"><span class="cu-mut"><svg class="ic"><use href="#i-hourglass"/></svg> جارٍ تحميل الصورة…</span></div>`;
-    else if(m.media_id) body += `<div class="cu-media" data-mid="${m.media_id}" data-kind="${m.kind}"><button class="cu-pill" data-act="c_play" data-mid="${m.media_id}" data-kind="${m.kind}">${m.kind === 'video' ? '<svg class="ic"><use href="#i-video"/></svg> تشغيل الفيديو' : '<svg class="ic"><use href="#i-mic"/></svg> رسالة صوتية <svg class="ic"><use href="#i-play"/></svg>'}${m.media && m.media.size ? ' (' + chFmtSize(m.media.size) + ')' : ''}</button></div>`;
+    else if(m.media_id) body += `<div class="cu-media" data-mid="${m.media_id}" data-kind="${E(m.kind)}"><button class="cu-pill" data-act="c_play" data-mid="${m.media_id}" data-kind="${E(m.kind)}">${m.kind === 'video' ? '<svg class="ic"><use href="#i-video"/></svg> تشغيل الفيديو' : '<svg class="ic"><use href="#i-mic"/></svg> رسالة صوتية <svg class="ic"><use href="#i-play"/></svg>'}${m.media && m.media.size ? ' (' + chFmtSize(m.media.size) + ')' : ''}</button></div>`;
     else if(m.kind !== 'text') body += '<i style="opacity:.75"><svg class="ic"><use href="#i-hourglass"/></svg> انتهت صلاحية المرفق</i>';
     if(m.body) body += `<div style="${m.media_id ? 'margin-top:6px;' : ''}">${E(m.body).replace(/\n/g, '<br>')}</div>`;
   }
-  return `<div class="cu-bub ${m.mine ? 'me' : 'th'}" id="msg${m.id}" data-mid="${m.id}" style="-webkit-user-select:none;user-select:none">${m.mine ? '' : `<b style="font-size:10.5px">${E(m.sender_name || '')}</b><br>`}${body}${chReactBadgesHtml(m)}<small>${fmtT(m.created_at)}${m.edited_at ? ' · معدّلة' : ''}${m.deleted ? '' : ` <a href="#" data-act="c_msg" data-id="${m.id}" style="color:inherit;font-weight:900;text-decoration:none"> ⋯ </a>`}</small></div>`;
+  return `<div class="cu-bub ${m.mine ? 'me' : 'th'}" id="msg${m.id}" data-mid="${E(m.id)}" style="-webkit-user-select:none;user-select:none">${m.mine ? '' : `<b style="font-size:10.5px">${E(m.sender_name || '')}</b><br>`}${body}${chReactBadgesHtml(m)}<small>${fmtT(m.created_at)}${m.edited_at ? ' · معدّلة' : ''}${m.deleted ? '' : ` <a href="#" data-act="c_msg" data-id="${m.id}" style="color:inherit;font-weight:900;text-decoration:none"> ⋯ </a>`}</small></div>`;
 }
 function chRender(scroll){
   const l = $('cuChatList'); if(!l) return;
